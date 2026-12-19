@@ -434,7 +434,7 @@ details.help li+li{margin-top:4px}
 /* ════════════════════════════════════════
    기본 설정과 도우미 함수
    ════════════════════════════════════════ */
-const APP_VERSION = '2.1.0';
+const APP_VERSION = '2.1.1';
 const BACKUP_FORMAT = 'counsel-note-backup';
 const STATUS = { intake: '접수·대기', active: '상담 중', hold: '보류', closed: '종결' };
 const RISK_CLS = { '관찰': 'rk-1', '주의': 'rk-2', '위기': 'rk-3' };
@@ -2114,9 +2114,11 @@ async function startDocImport(files, cid) {
   openDocImport(results, cid);
 }
 function guessClientName(names) {
+  // 파일 이름을 조각으로 나누고, 이름이 아닌 낱말로만 이루어진 조각은 건너뜁니다.
+  const STOP = /상담|기록|일지|축어록|녹취록|보고서|회기|사례|내담자|접수|면접|면담|요약|정리|최종|수정|복사본|개인|집단|부모|놀이|치료|초기|종결|양식|서식|서술형|시험|테스트|자료|문서|파일|사본|표/g;
   for (const n of names) {
-    const base = n.replace(/\.[a-z0-9]+$/i, '').replace(/상담|기록|일지|축어록|보고서|회기|사례|내담자|접수|면접|면담|요약|정리|최종|수정|복사본|\d+/g, ' ');
-    const m = base.match(/[가-힣]{2,4}/); if (m) return m[0];
+    const tokens = n.replace(/\.[a-z0-9]+$/i, '').split(/[^가-힣]+/).filter(Boolean);
+    for (const t of tokens) if (t.length >= 2 && t.length <= 4 && t.replace(STOP, '').length) return t;
   }
   return '';
 }
@@ -2128,7 +2130,7 @@ function openDocImport(results, cid) {
     const ss = r.split.sessions.length ? r.split.sessions : [(() => { const f = DocImport.splitFields(r.lines); return { ...f, no: null, time: '', date: DocImport.findDate(r.name) || r.lines.map(l => DocImport.findDate(l)).find(Boolean) || isoOf(new Date(r.file.lastModified || Date.now())), text: r.text, single: true }; })()];
     ss.forEach((s, si) => items.push({ ...s, fi, si, key: fi + '_' + si }));
   });
-  const info = Object.assign({}, ...ok.map(r => r.info));
+  const info = Object.assign({}, ...ok.map(r => r.info)); const foundName = info.name; delete info.name;
   const INFO_LABEL = { chiefComplaint: '주호소 문제', family: '가족 관계', goals: '상담 목표', referral: '의뢰 경로', phone: '연락처' };
   const clientsSorted = S.clients.slice().sort((a, b) => a.name.localeCompare(b.name, 'ko'));
   const total = items.length;
@@ -2145,7 +2147,7 @@ function openDocImport(results, cid) {
     title: '한글 파일 불러오기', size: 'lg',
     body: `<div class="fgrid">
         <div class="field"><label>어느 내담자의 기록인가요?</label><select class="inp" id="di_client">${opt('__new', cid ? '' : '__new', '새 내담자로 등록')}${clientsSorted.map(c => opt(c.id, cid, c.name)).join('')}</select></div>
-        <div class="field" id="di_nameRow" ${cid ? 'hidden' : ''}><label>새 내담자 이름</label><input class="inp" id="di_name" value="${esc(guessClientName(ok.map(r => r.name)))}"></div>
+        <div class="field" id="di_nameRow" ${cid ? 'hidden' : ''}><label>새 내담자 이름</label><input class="inp" id="di_name" value="${esc(foundName || guessClientName(ok.map(r => r.name)))}"></div>
       </div>
       <div class="flabel" style="margin-top:16px">불러오는 방식</div>
       <label class="radio-card"><input type="radio" name="di_mode" value="split" checked><div><b>회기별 상담 일지로 나누기</b><div class="small muted">상담 일지 ${total}건으로 나눴습니다. 아래에서 날짜를 고치거나, 넣지 않을 일지의 표시를 끄세요.</div></div></label>

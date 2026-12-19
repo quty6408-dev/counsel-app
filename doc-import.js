@@ -18,6 +18,14 @@
   function utf16(u8) { let s = ''; for (let i = 0; i + 1 < u8.length; i += 2) s += String.fromCharCode(u8[i] | (u8[i + 1] << 8)); return s; }
   function fail(code, msg) { const e = new Error(msg); e.code = code; return e; }
 
+  // 표의 한 줄을 "칸 | 칸" 형태로 만듭니다. "항목 | 내용" 두 칸짜리 줄은 내용 칸의 문단 나눔을 살립니다.
+  function pushRow(dst, cellLines) {
+    const filled = cellLines.map(a => a.map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean)).filter(a => a.length);
+    if (!filled.length) return;
+    if (filled.length === 2 && filled[1].length > 1) { dst.push(filled[0].join(' ') + ' | ' + filled[1][0]); filled[1].slice(1).forEach(l => dst.push(l)); return; }
+    dst.push(filled.map(a => a.join(' ')).join(' | '));
+  }
+
   /* ── 복합 문서(CFB) 읽기: HWP 5.0 파일의 껍데기 ── */
   function readCFB(buf) {
     const u8 = new Uint8Array(buf), dv = new DataView(buf);
@@ -115,8 +123,7 @@
       const dst = target() || out;
       for (const r of rows) {
         const cells = c.rows.get(r); const cols = [...cells.keys()].sort((a, b) => a - b);
-        const vals = cols.map(k => cells.get(k).join(' ').replace(/\s+/g, ' ').trim());
-        const filled = vals.filter(Boolean); if (filled.length) dst.push(filled.join(' | '));
+        pushRow(dst, cols.map(k => cells.get(k)));
       }
     };
     let o = 0;
@@ -234,8 +241,7 @@
       const rows = []; (function find(n) { for (const ch of n.children) { if (ch.localName === tags.tr) rows.push(ch); else if (ch.localName !== tags.tbl) find(ch); } })(t);
       for (const tr of rows) {
         const cells = []; (function find(n) { for (const ch of n.children) { if (ch.localName === tags.tc) cells.push(ch); else if (ch.localName !== tags.tr && ch.localName !== tags.tbl) find(ch); } })(tr);
-        const vals = cells.map(tc => { const o = []; walk(tc, o); return o.join(' ').replace(/\s+/g, ' ').trim(); }).filter(Boolean);
-        if (vals.length) dst.push(vals.join(' | '));
+        pushRow(dst, cells.map(tc => { const o = []; walk(tc, o); return o; }));
       }
     };
     walk(doc.documentElement, out);
@@ -278,12 +284,18 @@
   }
 
   /* ── 회기별로 나누기 ── */
-  const NO_RE = /^\s*[\[(<【]?\s*(?:제\s*)?(\d{1,3})\s*(?:회기|회차|차\s*상담|회\s*상담|차시|회)(?![가-힣])/;
-  const NO_LABEL_RE = /^\s*(?:회기|회차|상담\s*회기)\s*(?:[|:：]\s*)?(?:제\s*)?(\d{1,3})/;
+  // 줄 앞의 글머리 기호와 번호(■, ○, -, 1), 가. 등)를 떼고 봅니다. 날짜(24.03.05)의 앞자리는 떼지 않습니다.
+  const BULLET_RE = /^[\s\u3000]*(?:[■□▣▪▫●○◎◇◆▶▷►•·※★☆*>\-\u2013\u2014]+|\(?\d{1,2}[.)](?!\s*\d)|\(?[가-하][.)]|[①-⑳])\s*/;
+  const NO_START = /^[\[(<【]?\s*(?:제\s*)?(\d{1,3})\s*(회기|회차|차\s*상담|회\s*상담|차시|차|회)(?![가-힣])/;
+  const NO_LABEL_RE = /^\s*(?:회기|회차|상담\s*회기)\s*(?:[|:：]\s*|\s+)(?:제\s*)?(\d{1,3})/;
   const DATE_LABEL_RE = /^\s*(?:상담\s*)?(?:일시|일자|날짜|상담일|면담일)\s*(?:[|:：]|\s)/;
-  const DATE_RE = /(?<!\d)((?:19|20)\d{2}|\d{2})\s*(?:[.\-\/]|년)\s*(\d{1,2})\s*(?:[.\-\/]|월)\s*(\d{1,2})(?!\d)\s*일?/;
+  const DATE_RE = /(?<!\d)((?:19|20)\d{2}|\d{2})\s*(?:[.\-\/]|년)\s*(\d{1,2})\s*(?:[.\-\/]|월)\s*(\d{1,2})(?!\d)\s*\.?\s*일?/;
   const MD_RE = /(?<!\d)(\d{1,2})\s*월\s*(\d{1,2})\s*일/;
   const TIME_RE = /(오전|오후)?\s*(\d{1,2})\s*(?::|시)\s*(\d{2})?\s*분?/;
+  const WEEKDAY_RE = /[(\[]\s*[월화수목금토일](?:요일)?\s*[)\]]|(?<![가-힣])[월화수목금토일]요일(?![가-힣])/g;
+  // 회기 번호 뒤에 붙어도 제목으로 보는 낱말입니다. 예: "3회기 상담 기록", "제2차 면담 요약"
+  const HEADER_WORDS = /^(상담|기록|일지|면담|요약|내용|보고|보고서|축어록|진행|개인|집단|부모|놀이|치료|놀이치료|미술치료|회기록|종결|접수|초기|면접|사례|및|시간|장소|상담실|분|대면|전화|화상|온라인|오전|오후)$/;
+  const strip = s => String(s || '').replace(BULLET_RE, '');
   function findDate(s, year) {
     let m = s.match(DATE_RE);
     if (m) { let y = +m[1]; if (y < 100) y += 2000; const mo = +m[2], d = +m[3]; if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31 && y >= 1990 && y <= 2100) return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`; }
@@ -292,41 +304,60 @@
     return '';
   }
   function findTime(s) {
-    const rest = s.replace(DATE_RE, ' ');
+    const rest = s.replace(new RegExp(DATE_RE, 'g'), ' ');
     const m = rest.match(TIME_RE); if (!m) return '';
     let h = +m[2]; const mi = m[3] ? +m[3] : 0;
     if (!/:|시/.test(m[0]) || h > 23 || mi > 59) return '';
     if (m[1] === '오후' && h < 12) h += 12; if (m[1] === '오전' && h === 12) h = 0;
     return `${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}`;
   }
+  const stripDT = s => s.replace(new RegExp(DATE_RE, 'g'), ' ').replace(new RegExp(MD_RE, 'g'), ' ').replace(new RegExp(TIME_RE, 'g'), ' ').replace(WEEKDAY_RE, ' ');
+  function rowHeader(line, year) {
+    const cells = line.split(' | ').map(c => strip(c).trim());
+    let no = null, date = '', time = '';
+    cells.forEach((c, i) => {
+      const m = c.match(/^(?:제\s*)?(\d{1,3})\s*(?:회기|회차|회|차)$/); if (m && no == null) no = +m[1];
+      if (/^(?:회기|회차|상담\s*회기)$/.test(c) && cells[i + 1]) { const n = cells[i + 1].match(/^(?:제\s*)?(\d{1,3})(?:\s*(?:회기|회차|회|차))?$/); if (n && no == null) no = +n[1]; }
+      if (/^(?:상담\s*)?(?:일시|일자|날짜|상담일|면담일)$/.test(c) && cells[i + 1] && !date) { date = findDate(cells[i + 1], year); time = findTime(cells[i + 1]); }
+    });
+    if (no != null && !date) for (const c of cells) { const d = findDate(c, year); if (d) { date = d; time = findTime(c); break; } }
+    return (no != null || date) ? { no, date, time } : null;
+  }
   function headerInfo(line, year) {
-    const no = (line.match(NO_RE) || line.match(NO_LABEL_RE) || [])[1];
-    const date = findDate(line, year);
-    const startsWithDate = /^\s*[\[(<【]?\s*(?:(?:19|20)\d{2}|\d{2})\s*(?:[.\-\/]|년)\s*\d{1,2}\s*(?:[.\-\/]|월)/.test(line) || /^\s*[\[(<【]?\s*\d{1,2}\s*월\s*\d{1,2}\s*일/.test(line);
-    let dateHeader = false;
-    if (date && line.length <= 80) {
-      if (DATE_LABEL_RE.test(line)) dateHeader = true;
-      else if (startsWithDate) {
+    if (line.includes(' | ')) return rowHeader(line, year);
+    const t = strip(line).trim();
+    let m = t.match(NO_START);
+    if (m && t.length <= 60) {
+      const rest = stripDT(t.slice(m[0].length)).replace(/[^가-힣A-Za-z]+/g, ' ').trim();
+      if (!rest || rest.split(/\s+/).every(w => HEADER_WORDS.test(w))) return { no: +m[1], date: findDate(t, year), time: findTime(t) };
+    }
+    m = t.match(NO_LABEL_RE);
+    if (m) return { no: +m[1], date: findDate(t, year), time: findTime(t) };
+    const date = findDate(t, year);
+    if (date && t.length <= 80) {
+      if (DATE_LABEL_RE.test(t)) return { no: null, date, time: findTime(t) };
+      const startsWithDate = /^[\[(<【]?\s*(?:(?:19|20)\d{2}|\d{2})\s*(?:[.\-\/]|년)\s*\d{1,2}\s*(?:[.\-\/]|월)/.test(t) || /^[\[(<【]?\s*\d{1,2}\s*월\s*\d{1,2}\s*일/.test(t);
+      if (startsWithDate) {
         // 날짜 뒤에 조사가 붙거나 문장이 이어지면 본문으로 봅니다. 예: "2024.3.1에 이사함"
-        const m = line.match(DATE_RE) || line.match(MD_RE);
-        const after = m ? line.slice(m.index + m[0].length).trim() : '';
-        const rest = after.replace(/^[.)\]】>]+/, '').replace(/[(\[]?\s*[월화수목금토일](?:요일)?\s*[)\]]?/, '').replace(TIME_RE, '').replace(/[\s|:：~\-–,.]+/g, '');
-        dateHeader = !/^(에|의|부터|까지|에서|경|쯤|이후|전|후)/.test(after) && rest.length <= 20;
+        const dm = t.match(DATE_RE) || t.match(MD_RE);
+        const after = dm ? t.slice(dm.index + dm[0].length).trim() : '';
+        const rest = stripDT(after).replace(/[^가-힣A-Za-z]+/g, ' ').trim();
+        const okWords = !rest || rest.split(/\s+/).every(w => HEADER_WORDS.test(w)) || rest.replace(/\s+/g, '').length <= 6;
+        if (!/^(에|의|부터|까지|에서|경|쯤|이후|전|후|에는)/.test(after) && okWords) return { no: null, date, time: findTime(t) };
       }
     }
-    const isHeader = !!no || dateHeader;
-    return isHeader ? { no: no ? +no : null, date, time: findTime(line) } : null;
+    return null;
   }
   const FIELD_RES = [
     ['observation', /^\s*(?:상담자\s*)?(?:소견|의견|평가|관찰|개입|분석|사례\s*개념화|슈퍼비전|상담자\s*개입)(?:\s*및\s*[가-힣]+)?\s*(?:[|:：]\s*|$)/],
     ['plan', /^\s*(?:다음\s*(?:회기\s*|상담\s*)?(?:계획|목표|방향|과제)|다음\s*(?:회기|상담)|향후\s*(?:계획|방향)|상담\s*(?:계획|방향)|계획|과제|숙제)(?:\s*및\s*[가-힣]+)?\s*(?:[|:：]\s*|$)/],
-    ['content', /^\s*(?:상담\s*내용|주요\s*내용|회기\s*내용|내용|축어록|대화\s*내용|호소\s*내용)(?:\s*및\s*[가-힣]+)?\s*(?:[|:：]\s*|$)/]
+    ['content', /^\s*(?:상담\s*내용|주요\s*(?:상담\s*)?내용|회기\s*내용|내용|축어록|대화\s*내용|호소\s*내용|내담자\s*(?:반응|호소|진술)|회기\s*목표|오늘의\s*주제|주제)(?:\s*및\s*[가-힣]+)?\s*(?:[|:：]\s*|$)/]
   ];
   function splitFields(lines) {
     const f = { content: [], observation: [], plan: [] }; let cur = 'content'; let labeled = false;
     for (const line of lines) {
-      let hit = null;
-      for (const [k, re] of FIELD_RES) { const m = line.match(re); if (m) { hit = [k, line.slice(m[0].length)]; break; } }
+      const t = strip(line); let hit = null;
+      for (const [k, re] of FIELD_RES) { const m = t.match(re); if (m) { hit = [k, t.slice(m[0].length)]; break; } }
       if (hit) { cur = hit[0]; labeled = true; if (hit[1].trim()) f[cur].push(hit[1].trim()); }
       else f[cur].push(line);
     }
@@ -356,16 +387,33 @@
     const out = sessions.filter(s => s.body.length || s.date).map(s => ({ ...s, ...splitFields(s.body), text: [...s.head, ...s.body].join('\n') }));
     return { year, preface, sessions: out };
   }
-  const INFO_RES = [
-    ['chiefComplaint', /^\s*(?:주\s*호소(?:\s*문제)?|호소\s*문제|의뢰\s*사유|상담\s*신청\s*사유)\s*(?:[|:：]\s*)(.+)/],
-    ['family', /^\s*(?:가족\s*관계|가족\s*사항|가족\s*구성|가계도)\s*(?:[|:：]\s*)(.+)/],
-    ['goals', /^\s*(?:상담\s*목표|목표)\s*(?:[|:：]\s*)(.+)/],
-    ['referral', /^\s*(?:의뢰\s*경로|의뢰처|내방\s*경로)\s*(?:[|:：]\s*)(.+)/],
-    ['phone', /^\s*(?:연락처|전화(?:번호)?|휴대(?:전화|폰))\s*(?:[|:：]\s*)([\d\-\s()+]{8,})/]
+  const INFO_LABELS = [
+    ['name', /^(?:이름|성명|내담자(?:\s*(?:명|이름|성명))?)$/],
+    ['chiefComplaint', /^(?:주\s*호소(?:\s*문제)?|호소\s*문제|의뢰\s*사유|상담\s*신청\s*(?:사유|동기)|신청\s*동기)$/],
+    ['family', /^(?:가족\s*관계|가족\s*사항|가족\s*구성|가족\s*배경|가계도)$/],
+    ['goals', /^(?:상담\s*목표|목표)$/],
+    ['referral', /^(?:의뢰\s*경로|의뢰처|내방\s*경로|접수\s*경로)$/],
+    ['phone', /^(?:연락처|전화(?:번호)?|휴대(?:전화|폰)|핸드폰)$/]
   ];
+  function infoValue(k, v) {
+    v = String(v || '').trim(); if (!v) return '';
+    if (k === 'phone') return /\d{2,4}[-\s)]*\d{3,4}[-\s]*\d{4}/.test(v) ? v.match(/[\d\-\s()+]{8,}/)[0].trim() : '';
+    if (k === 'name') { const m = v.replace(/\(.*?\)/g, '').match(/^[가-힣]{2,5}$/); return m ? m[0] : ''; }
+    return v;
+  }
   function detectClientInfo(lines) {
     const out = {};
-    for (const l of lines) for (const [k, re] of INFO_RES) { if (out[k]) continue; const m = l.match(re); if (m && m[1].trim()) out[k] = m[1].split(' | ')[0].trim(); }
+    const put = (label, value) => { for (const [k, re] of INFO_LABELS) { if (out[k] || !re.test(label)) continue; const v = infoValue(k, value); if (v) out[k] = v; } };
+    for (const raw of lines) {
+      const line = strip(raw);
+      if (line.includes(' | ')) { const cells = line.split(' | ').map(c => strip(c).trim()); for (let i = 0; i + 1 < cells.length; i++) put(cells[i], cells[i + 1]); }
+      else { const m = line.match(/^\s*([^:：]{1,12}?)\s*[:：]\s*(.+)$/); if (m) put(m[1].trim(), m[2]); }
+    }
+    // 제목 줄의 괄호 속 이름도 찾습니다. 예: "상담 기록 (이샘플)", "축어록 (박가상, 5회기)"
+    if (!out.name) for (const raw of lines.slice(0, 3)) {
+      if (!/상담|기록|일지|축어록|면담|사례/.test(raw)) continue;
+      const m = raw.match(/[(\[]\s*([가-힣]{2,4})\s*(?:님)?\s*(?:[,·)\]]|$)/); if (m) { out.name = m[1]; break; }
+    }
     return out;
   }
 
