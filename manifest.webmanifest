@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "상담 관리",
+  "short_name": "상담 관리",
+  "description": "내담자 정보, 상담 일지, 일정을 기기 안에서 관리하는 상담 관리 프로그램",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f5f4",
+  "theme_color": "#2f6f62",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
