@@ -322,6 +322,47 @@ details.help li+li{margin-top:4px}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#22302d;color:#fff;padding:11px 18px;border-radius:10px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:600;max-width:min(92vw,560px);text-align:center;line-height:1.5}
 #toast.show{opacity:1;transform:translateX(-50%)}
 
+/* 녹음 */
+.rec-bar{position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:170;display:flex;align-items:center;gap:10px;background:#2b1f1d;color:#fff;border-radius:999px;padding:8px 10px 8px 16px;box-shadow:0 8px 24px rgba(0,0,0,.3);font-size:14px;max-width:calc(100vw - 24px)}
+.rec-dot{width:12px;height:12px;border-radius:50%;background:#ff4d3f;flex:none;animation:recblink 1.2s infinite}
+.rec-bar.paused .rec-dot{animation:none;background:#f0b54a}
+@keyframes recblink{50%{opacity:.25}}
+#recTime{font-variant-numeric:tabular-nums;font-size:16px}
+#recWho{opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.rec-level{width:46px;height:6px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden;flex:none}
+.rec-level i{display:block;height:100%;width:0;background:#7be08f;transition:width .1s}
+.rec-bar button{display:flex;align-items:center;gap:5px;color:#fff;font-weight:700;font-size:13px;padding:7px 11px;border-radius:999px;background:rgba(255,255,255,.14)}
+.rec-bar button.stop{background:#e5483b}
+@media (max-width:600px){.rec-bar button span{display:none}#recWho{display:none}}
+.m-ic.rec{background:var(--red-soft);color:var(--red)}
+.ritem{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer}
+.ritem:hover{border-color:#c4d3ce}
+.r-side{flex:none}
+.s-recs{display:flex;flex-wrap:wrap}
+.rec-chip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--red-soft);color:var(--red);margin:10px 6px 0 0}
+.s-src{font-size:12px;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:0 7px;font-weight:600}
+.se-recs{display:flex;flex-direction:column;gap:6px}
+.se-recs label{display:flex;align-items:center;gap:8px;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+.se-recs input{width:18px;height:18px;accent-color:var(--pri)}
+.tr-list{display:flex;flex-direction:column;gap:4px;margin-top:10px}
+.tr-row{display:flex;gap:6px;align-items:flex-start;border-radius:8px;padding:2px}
+.tr-row.now{background:var(--amber-soft)}
+.tr-time{flex:none;font-size:12.5px;font-weight:800;color:var(--blue);padding:8px 4px;font-variant-numeric:tabular-nums;min-width:56px;text-align:left}
+.tr-text{flex:1;border:1px solid transparent;border-radius:8px;padding:6px 8px;resize:none;min-height:36px;line-height:1.6;background:transparent;outline:none;font:inherit}
+.tr-text:focus{border-color:var(--pri);background:#fff}
+.stt-run{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stt-msg{font-weight:700;font-size:14px}
+.di-item{display:flex;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#fff}
+.di-item.off{opacity:.5}
+.di-item>input{width:20px;height:20px;accent-color:var(--pri);margin-top:8px;flex:none}
+.di-main{flex:1;min-width:0}
+.di-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.di-head .inp{width:170px;min-height:36px;padding:4px 8px}
+.di-prev{font-size:13.5px;margin-top:6px;color:#3a4845;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.di-full{font-size:13.5px;white-space:pre-wrap;margin-top:6px;background:var(--soft);border-radius:8px;padding:8px 10px}
+.di-file{font-weight:800;font-size:13.5px;margin:14px 0 8px}
+.doc-text{white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.7;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 14px;max-height:60vh;overflow:auto;margin-top:10px}
+
 /* 인쇄 */
 #printArea{display:none}
 .pr-doc{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#111;font-size:10.5pt;line-height:1.6;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -381,17 +422,19 @@ details.help li+li{margin-top:4px}
     </div>
   </div>
 </div>
+<div class="rec-bar" id="recBar" hidden><span class="rec-dot"></span><b id="recTime">0:00</b><span id="recWho"></span><span class="rec-level"><i id="recLevel"></i></span><button data-act="rec-pause" id="recPause"></button><button class="stop" data-act="rec-stop" id="recStop"><span>녹음 끝내기</span></button></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="printArea"></div>
 <input type="file" id="fileIn" hidden>
 <noscript><p style="padding:20px">이 프로그램은 자바스크립트가 켜져 있어야 작동합니다.</p></noscript>
 
+<script src="doc-import.js"></script>
 <script>
 'use strict';
 /* ════════════════════════════════════════
    기본 설정과 도우미 함수
    ════════════════════════════════════════ */
-const APP_VERSION = '2.0.0';
+const APP_VERSION = '2.1.0';
 const BACKUP_FORMAT = 'counsel-note-backup';
 const STATUS = { intake: '접수·대기', active: '상담 중', hold: '보류', closed: '종결' };
 const RISK_CLS = { '관찰': 'rk-1', '주의': 'rk-2', '위기': 'rk-3' };
@@ -472,7 +515,13 @@ const ICONS = {
   page: '<path d="M6 3h12v18H6z"/><path d="M9 14h6M12 11v6"/>',
   install: '<path d="M12 3v11M7.5 9.5L12 14l4.5-4.5"/><rect x="3" y="16.5" width="18" height="4.5" rx="1.5"/>',
   leaf: '<path d="M5 19.5C5 11 10.5 5 19.5 4.5 19 13.5 13 19 5 19.5z"/><path d="M5.5 19l8-8"/>',
-  idle: '<circle cx="12" cy="12" r="9"/><path d="M9 9.5h.01M15 9.5h.01M8.5 15.5h7"/>'
+  idle: '<circle cx="12" cy="12" r="9"/><path d="M9 9.5h.01M15 9.5h.01M8.5 15.5h7"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
+  stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2"/>',
+  pause: '<path d="M9 5.5v13M15 5.5v13"/>',
+  play: '<path d="M7.5 4.8v14.4L19 12z"/>',
+  text: '<path d="M4 6h16M4 11h16M4 16h10"/>',
+  fileup: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M12 18v-6M9.5 14.5L12 12l2.5 2.5"/>'
 };
 function icon(n, s = 20) { return `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`; }
 
@@ -483,14 +532,16 @@ const DB = {
   db: null,
   open() {
     return new Promise((res, rej) => {
-      let r; try { r = indexedDB.open('CounselNoteDB', 1); } catch (e) { rej(e); return; }
+      let r; try { r = indexedDB.open('CounselNoteDB', 2); } catch (e) { rej(e); return; }
       r.onupgradeneeded = () => {
         const db = r.result;
         if (!db.objectStoreNames.contains('clients')) db.createObjectStore('clients', { keyPath: 'id' });
         if (!db.objectStoreNames.contains('sessions')) db.createObjectStore('sessions', { keyPath: 'id' }).createIndex('clientId', 'clientId');
         if (!db.objectStoreNames.contains('sketches')) db.createObjectStore('sketches', { keyPath: 'id' });
         if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta', { keyPath: 'key' });
+        ['recordings', 'audio', 'audioChunks', 'transcripts', 'files'].forEach(n => { if (!db.objectStoreNames.contains(n)) db.createObjectStore(n, { keyPath: 'id' }); });
       };
+      r.onblocked = () => toast('다른 창에서 이 앱이 열려 있어 업데이트를 마치지 못했습니다. 다른 창을 닫은 뒤 새로 고치세요.', 6000);
       r.onsuccess = () => { this.db = r.result; this.db.onversionchange = () => this.db.close(); res(); };
       r.onerror = () => rej(r.error);
     });
@@ -498,6 +549,8 @@ const DB = {
   req(r) { return new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
   getAll(store) { return this.req(this.db.transaction(store).objectStore(store).getAll()); },
   get(store, key) { return this.req(this.db.transaction(store).objectStore(store).get(key)); },
+  getRange(store, lo, hi) { return this.req(this.db.transaction(store).objectStore(store).getAll(IDBKeyRange.bound(lo, hi))); },
+  keys(store) { return this.req(this.db.transaction(store).objectStore(store).getAllKeys()); },
   write(stores, fn) {
     return new Promise((res, rej) => {
       const t = this.db.transaction(stores, 'readwrite');
@@ -512,8 +565,8 @@ async function getMeta(key, def) { const r = await DB.get('meta', key); return r
 function setMeta(key, value) { return DB.put('meta', { key, value }); }
 
 const S = {
-  clients: [], sessions: [], deleted: [], lastBackupAt: null, pin: null,
-  settings: { counselorName: '', orgName: '', autoLockMin: 10, backupRemindDays: 7, penOnly: false, penAsked: false, defaultMode: '대면' },
+  clients: [], sessions: [], recordings: [], deleted: [], lastBackupAt: null, pin: null,
+  settings: { counselorName: '', orgName: '', autoLockMin: 10, backupRemindDays: 7, penOnly: false, penAsked: false, defaultMode: '대면', sttModel: 'auto', sttReady: {} },
   filter: { q: '', status: 'open', topic: '', sort: 'next' },
   cal: null, tab: 'sessions', tabClient: null, noteQ: '', noteOrder: 'desc',
   sketchCache: new Map(), legacyCount: 0, popWaiters: [], navDepth: 0,
@@ -523,7 +576,7 @@ const S = {
 function normClient(c) {
   const n = Object.assign({
     id: uid(), name: '', phone: '', gender: '', ageGroup: '', ageNote: '', type: '개인', topics: [], chiefComplaint: '', goals: '',
-    referral: '', family: '', guardian: '', startDate: '', totalSessions: 0, status: 'active', risk: '', consent: { counsel: false, privacy: false },
+    referral: '', family: '', guardian: '', startDate: '', totalSessions: 0, status: 'active', risk: '', consent: { counsel: false, privacy: false, record: false },
     nextDate: '', nextTime: '', closedDate: '', closeReason: '', memo: '', materials: [], createdAt: nowISO(), updatedAt: nowISO()
   }, c || {});
   if (!Array.isArray(n.topics)) n.topics = splitTopics(n.topics);
@@ -533,10 +586,10 @@ function normClient(c) {
   return n;
 }
 async function loadAll() {
-  const [clients, sessions, settings, deleted, last, pin] = await Promise.all([
-    DB.getAll('clients'), DB.getAll('sessions'), getMeta('settings', {}), getMeta('deleted', []), getMeta('lastBackupAt', null), getMeta('pin', null)
+  const [clients, sessions, recordings, settings, deleted, last, pin] = await Promise.all([
+    DB.getAll('clients'), DB.getAll('sessions'), DB.getAll('recordings'), getMeta('settings', {}), getMeta('deleted', []), getMeta('lastBackupAt', null), getMeta('pin', null)
   ]);
-  S.clients = clients.map(normClient); S.sessions = sessions; Object.assign(S.settings, settings || {});
+  S.clients = clients.map(normClient); S.sessions = sessions; S.recordings = recordings; Object.assign(S.settings, settings || {});
   S.deleted = Array.isArray(deleted) ? deleted : []; S.lastBackupAt = last; S.pin = pin;
 }
 function saveSettings() { return setMeta('settings', S.settings).catch(() => {}); }
@@ -646,7 +699,11 @@ function bindAutogrow(root) {
     t.addEventListener('input', f); requestAnimationFrame(f);
   });
 }
-function pickFile(cb) { const inp = $('#fileIn'); inp.value = ''; inp.onchange = () => { const f = inp.files && inp.files[0]; if (f) cb(f); }; inp.click(); }
+function pickFile(cb, { accept = '', multiple = false } = {}) {
+  const inp = $('#fileIn'); inp.value = ''; inp.accept = accept; inp.multiple = multiple;
+  inp.onchange = () => { const fs = Array.from(inp.files || []); if (!fs.length) return; multiple ? cb(fs) : cb(fs[0]); };
+  inp.click();
+}
 
 /* ════════════════════════════════════════
    화면 그리기
@@ -724,6 +781,7 @@ function renderHome() {
           <button data-act="filter-status" data-v="all" class="${S.filter.status === 'all' ? 'on' : ''}">전체<b>${S.clients.length}</b></button>
         </div>
         <select class="sel" id="sortSel" aria-label="정렬">${opt('next', S.filter.sort, '다음 예약순')}${opt('recent', S.filter.sort, '최근 상담순')}${opt('name', S.filter.sort, '이름순')}${opt('created', S.filter.sort, '최근 등록순')}</select>
+        <button class="btn" data-act="doc-import">${icon('fileup', 18)} 한글 파일 불러오기</button>
         <button class="btn pri" data-act="new-client">${icon('plus', 18)} 새 내담자</button>
       </div>
       ${topics.length ? `<div class="chips" id="topicChips"><button class="chip ${!S.filter.topic ? 'on' : ''}" data-act="filter-topic" data-v="">모든 주제</button>${topics.map(([t, n]) => `<button class="chip ${S.filter.topic === t ? 'on' : ''}" data-act="filter-topic" data-v="${esc(t)}">${esc(t)}<small>${n}</small></button>`).join('')}</div>` : ''}
@@ -754,7 +812,7 @@ function renderClientList(grp) {
   const matchNote = new Map();
   if (q) {
     arr = arr.filter(c => {
-      const hay = [c.name, c.topics.join(' '), c.chiefComplaint, c.memo, c.referral, c.family].join(' ').toLowerCase();
+      const hay = [c.name, c.topics.join(' '), c.chiefComplaint, c.memo, c.referral, c.family, ...c.materials.map(m => (m.title || '') + ' ' + (m.text || ''))].join(' ').toLowerCase();
       if (hay.includes(q)) return true;
       if (qDigits.length >= 3 && (c.phone || '').replace(/[^\d]/g, '').includes(qDigits)) return true;
       if (q.length >= 2) {
@@ -809,6 +867,8 @@ function renderClient(id) {
       </div>
       <div class="p-actions">
         <button class="btn pri" data-act="new-session" data-id="${esc(c.id)}">${icon('pen', 18)} 상담 일지 쓰기</button>
+        <button class="btn" data-act="rec-start" data-id="${esc(c.id)}" ${Rec.cur ? 'disabled' : ''}>${icon('mic', 18)} ${Rec.cur && Rec.cur.cid === c.id ? '녹음 중' : '녹음 시작'}</button>
+        <button class="btn" data-act="doc-import" data-id="${esc(c.id)}">${icon('fileup', 18)} 한글 파일 불러오기</button>
         <button class="btn" data-act="edit-client" data-id="${esc(c.id)}">${icon('user', 18)} 정보 수정</button>
         <button class="btn" data-act="print-client" data-id="${esc(c.id)}">${icon('print', 18)} 인쇄·PDF</button>
       </div>
@@ -828,8 +888,9 @@ function renderClient(id) {
   </section>
   <div class="tabs" role="tablist">
     <button data-act="tab" data-v="sessions" class="${S.tab === 'sessions' ? 'on' : ''}">상담 일지 ${st.list.length}</button>
+    <button data-act="tab" data-v="recordings" class="${S.tab === 'recordings' ? 'on' : ''}">녹음 ${S.recordings.filter(r => r.clientId === c.id).length}</button>
     <button data-act="tab" data-v="info" class="${S.tab === 'info' ? 'on' : ''}">내담자 정보</button>
-    <button data-act="tab" data-v="materials" class="${S.tab === 'materials' ? 'on' : ''}">자료·검사 ${c.materials.length}</button>
+    <button data-act="tab" data-v="materials" class="${S.tab === 'materials' ? 'on' : ''}">자료·문서 ${c.materials.length}</button>
   </div>
   <div id="tabBody"></div>`;
   renderTab(c, st);
@@ -838,6 +899,7 @@ function renderTab(c, st) {
   const b = $('#tabBody');
   if (S.tab === 'info') { b.innerHTML = infoHTML(c); return; }
   if (S.tab === 'materials') { b.innerHTML = materialsHTML(c); return; }
+  if (S.tab === 'recordings') { b.innerHTML = recordingsHTML(c); return; }
   b.innerHTML = `<div class="tab-tools"><label class="search">${icon('search', 18)}<input id="nq" type="search" placeholder="이 내담자의 일지에서 찾기" value="${esc(S.noteQ)}" autocomplete="off"></label>
     <select class="sel" id="norder" aria-label="순서">${opt('desc', S.noteOrder, '최신 회기부터')}${opt('asc', S.noteOrder, '첫 회기부터')}</select>
     <button class="btn pri" data-act="new-session" data-id="${esc(c.id)}">${icon('plus', 18)} 새 일지</button></div><ul class="slist" id="slist"></ul>`;
@@ -859,10 +921,11 @@ function sessHTML(s, st, q) {
   const no = s.attendance === 'done' ? `<span class="s-no">${st.num.get(s.id)}회기</span>` : `<span class="s-no ${s.attendance}">${ATT[s.attendance]}</span>`;
   const secs = [['주요 내용', s.content], ['상담자 소견·개입', s.observation], ['다음 회기 계획·과제', s.plan]].filter(x => x[1] && x[1].trim());
   return `<li class="sitem att-${s.attendance}">
-    <div class="s-head">${no}<span class="s-date">${fmtDate(s.date)}${s.time ? ' ' + esc(s.time) : ''}</span><span class="s-mode">${esc(s.mode || '대면')}</span>
+    <div class="s-head">${no}<span class="s-date">${fmtDate(s.date)}${s.time ? ' ' + esc(s.time) : ''}</span><span class="s-mode">${esc(s.mode || '대면')}</span>${s.source === 'doc' ? `<span class="s-src">${esc(s.sourceFile || '문서')}에서 가져옴</span>` : ''}
       <div class="s-actions"><button class="btn sm ghost" data-act="edit-session" data-id="${esc(s.id)}">${icon('pen', 16)} 수정</button><button class="btn sm ghost danger" data-act="del-session" data-id="${esc(s.id)}">${icon('trash', 16)} 삭제</button></div></div>
     ${secs.length ? secs.map(([l, t]) => `<div class="s-sec"><div class="s-lab">${l}</div><div class="s-text">${hl(t, q)}</div></div>`).join('') : (!s.hasSketch ? '<div class="muted small">적은 내용이 없습니다.</div>' : '')}
     ${s.hasSketch ? `<div class="s-sketch" data-act="edit-sketch" data-id="${esc(s.id)}" data-sk="${esc(s.id)}"><canvas></canvas><span class="sk-hint">${icon('pen', 14)} 눌러서 고치기</span></div>` : ''}
+    ${(() => { const rs = S.recordings.filter(r => r.sessionId === s.id); return rs.length ? `<div class="s-recs">${rs.map(r => `<button class="rec-chip" data-act="rec-open" data-id="${esc(r.id)}">${icon('mic', 14)} 녹음 ${r.status === 'recording' ? '중' : fmtDur(r.duration)}${r.tStatus === 'done' ? ' · 녹취록' : ''}</button>`).join('')}</div>` : ''; })()}
   </li>`;
 }
 async function paintListSketches() {
@@ -877,7 +940,7 @@ function infoHTML(c) {
     ['상담 상태', STATUS[c.status]], ['위기 수준', c.risk || '해당 없음'], ['상담 시작일', c.startDate ? fmtDate(c.startDate) : ''],
     ['총 예정 회기', c.totalSessions ? c.totalSessions + '회' : '미정'], ['상담 주제', c.topics.join(', ')], ['의뢰 경로', c.referral],
     ['주호소 문제', c.chiefComplaint], ['상담 목표', c.goals], ['가족 관계 및 구성원 성향', c.family], ['보호자 정보', c.guardian],
-    ['동의서', `${c.consent.counsel ? '상담 동의서 받음' : '상담 동의서 확인 필요'} · ${c.consent.privacy ? '개인정보 동의 받음' : '개인정보 동의 확인 필요'}`],
+    ['동의서', `${c.consent.counsel ? '상담 동의서 받음' : '상담 동의서 확인 필요'} · ${c.consent.privacy ? '개인정보 동의 받음' : '개인정보 동의 확인 필요'} · ${c.consent.record ? '녹음 동의 받음' : '녹음 동의 확인 필요'}`],
     ...(c.status === 'closed' ? [['종결일', c.closedDate ? fmtDate(c.closedDate) : ''], ['종결 사유', c.closeReason]] : []),
     ['메모', c.memo], ['등록일', fmtDateTime(c.createdAt).slice(0, 15)]
   ];
@@ -886,8 +949,10 @@ function infoHTML(c) {
 }
 function materialsHTML(c) {
   const list = c.materials.slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  return `<div class="tab-tools"><p class="muted small" style="margin:0;flex:1;min-width:200px">검사 결과지, 슈퍼비전 자료처럼 다른 곳에 보관한 파일의 링크를 모아 둡니다.</p><button class="btn pri" data-act="add-material" data-id="${esc(c.id)}">${icon('plus', 18)} 자료 추가</button></div>
+  return `<div class="tab-tools"><p class="muted small" style="margin:0;flex:1;min-width:200px">검사 결과지, 슈퍼비전 자료의 링크와 불러온 한글 문서를 모아 둡니다.</p><button class="btn" data-act="doc-import" data-id="${esc(c.id)}">${icon('fileup', 18)} 한글 파일 불러오기</button><button class="btn pri" data-act="add-material" data-id="${esc(c.id)}">${icon('plus', 18)} 링크 추가</button></div>
   <ul class="mlist">${list.length ? list.map(m => {
+    if (m.kind === 'doc') return `<li class="mitem"><div class="m-ic">${icon('file', 20)}</div><div class="m-main"><div class="m-title">${esc(m.title)}</div><div class="small muted">${m.date ? fmtDate(m.date) + ' 불러옴' : ''}${m.note ? ' · ' + esc(m.note) : ''}</div><div class="small" style="margin-top:4px;color:#3a4845">${esc((m.text || '').slice(0, 90))}${(m.text || '').length > 90 ? '…' : ''}</div></div>
+      <div class="m-act"><button class="btn sm" data-act="doc-view" data-id="${esc(c.id)}" data-mid="${esc(m.id)}">내용 보기</button><button class="btn sm ghost danger" data-act="del-material" data-id="${esc(c.id)}" data-mid="${esc(m.id)}">삭제</button></div></li>`;
     const u = safeUrl(m.link);
     return `<li class="mitem"><div class="m-ic">${icon(u ? 'link' : 'file', 20)}</div><div class="m-main"><div class="m-title">${esc(m.title)}</div><div class="small muted">${m.date ? fmtDate(m.date) : ''}${m.note ? ' · ' + esc(m.note) : ''}</div>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" class="m-link">${esc(m.link)}</a>` : ''}</div>
       <div class="m-act"><button class="btn sm ghost" data-act="edit-material" data-id="${esc(c.id)}" data-mid="${esc(m.id)}">수정</button><button class="btn sm ghost danger" data-act="del-material" data-id="${esc(c.id)}" data-mid="${esc(m.id)}">삭제</button></div></li>`;
@@ -956,6 +1021,20 @@ function helpHTML() {
     <li>'S펜으로만 쓰기'를 끈 상태에서는 손가락 두 개로 화면을 움직입니다.</li>
     <li>공간이 모자라면 [페이지 늘리기]를 누릅니다. 실수한 획은 [실행 취소]로 되돌립니다.</li>
     <li>저장한 메모는 일지 목록에서 그림을 누르면 바로 고칠 수 있습니다.</li></ul></details>
+  <details class="help"><summary>상담 녹음과 녹취록</summary>
+    <ul><li>내담자 화면에서 [녹음 시작]을 누르면 화면 아래에 녹음 막대가 나타납니다. 다른 화면으로 옮겨 가도 녹음은 계속됩니다.</li>
+    <li>녹음하기 전에 반드시 내담자의 동의를 받으세요. 처음 녹음할 때 동의 여부를 묻고 내담자 정보에 기록합니다.</li>
+    <li>녹음하는 동안 화면이 꺼지지 않게 합니다. 다른 앱으로 바꾸거나 화면을 끄면 녹음이 멈출 수 있습니다.</li>
+    <li>녹음은 10초마다 기기에 저장되므로, 앱이 갑자기 꺼져도 다음에 열 때 그때까지의 녹음을 되살립니다.</li>
+    <li>[텍스트로 바꾸기]를 누르면 기기 안에서 녹음을 글자로 바꿉니다. 처음 한 번 음성 인식 모델(300~600MB)을 내려받으므로 와이파이에서 하세요.</li>
+    <li>바꾸는 동안 앱을 켜 두세요. 중간에 멈춰도 다음에 이어서 바꿀 수 있습니다. 말하는 사람은 구분하지 못하므로 녹취록을 보며 고쳐 쓰세요.</li>
+    <li>갤럭시 기본 녹음 앱으로 녹음한 파일도 [녹음 파일 가져오기]로 넣을 수 있습니다.</li></ul></details>
+  <details class="help"><summary>한글 파일 불러오기</summary>
+    <ul><li>한글(hwp, hwpx), 워드(docx), 텍스트(txt) 파일을 불러옵니다. 여러 파일을 한꺼번에 고를 수 있습니다.</li>
+    <li>파일 안의 '3회기', '2024.03.05' 같은 표시를 찾아 회기별 상담 일지로 나눕니다. 가져오기 전에 날짜를 고치거나 빼고 넣을 일지를 고를 수 있습니다.</li>
+    <li>'상담 내용', '상담자 소견', '다음 회기 계획' 같은 항목 이름이 있으면 일지의 같은 칸에 나눠 넣습니다.</li>
+    <li>원본 파일과 전체 내용은 '자료·문서'에 보관되어 검색할 수 있습니다.</li>
+    <li>암호가 걸린 문서와 배포용 문서는 읽을 수 없습니다. 한글에서 일반 문서로 다시 저장한 뒤 불러오세요.</li></ul></details>
   <details class="help"><summary>상담 기록을 PDF로 저장하려면</summary>
     <p>내담자 화면에서 [인쇄·PDF]를 누르고 인쇄할 범위를 고릅니다. 인쇄 창이 열리면 프린터를 'PDF로 저장'으로 바꾼 뒤 저장합니다.</p></details>
   <details class="help"><summary>기록을 잃지 않으려면</summary>
@@ -992,11 +1071,13 @@ function renderSettings() {
     <p class="small" style="margin-top:-4px">예전 '상담 관리 대시보드' 파일에 쌓인 기록을 옮겨 옵니다. 예전 파일을 열던 브라우저에서 함께 드린 '기존데이터_백업도우미.html'을 열어 백업 파일을 만든 뒤, [백업·복원 열기]에서 그 파일을 고르세요.</p>
     <button class="btn" data-act="import-legacy">이 브라우저에서 예전 기록 찾기</button>
   </section>
+  ${sttCardHTML()}
   <section class="card"><h2>도움말</h2>${helpHTML()}</section>
   <section class="card danger-zone"><h2>${icon('trash', 18)} 이 기기의 데이터 삭제</h2><p class="muted small" style="margin-top:-4px">이 기기에 저장된 내담자 정보와 상담 일지를 모두 지웁니다. 기기를 처분할 때 씁니다. 지우기 전에 반드시 백업하세요.</p><button class="btn danger" data-act="wipe-all">모든 데이터 삭제</button></section>
   <p class="muted small center">상담 관리 ${APP_VERSION} · 모든 기록은 이 기기 안에만 저장됩니다.</p>`;
   const bindSave = (id, key, num) => { const el = $('#' + id); if (el) el.addEventListener('change', () => { S.settings[key] = num ? +el.value : el.value.trim(); saveSettings(); toast('설정을 저장했습니다.'); }); };
-  bindSave('st_org', 'orgName'); bindSave('st_name', 'counselorName'); bindSave('st_lock', 'autoLockMin', true); bindSave('st_remind', 'backupRemindDays', true);
+  bindSave('st_org', 'orgName'); bindSave('st_name', 'counselorName'); bindSave('st_lock', 'autoLockMin', true); bindSave('st_remind', 'backupRemindDays', true); bindSave('st_stt', 'sttModel');
+  if ($('#sttGpu')) STT.gpuInfo().then(g => { const el = $('#sttGpu'); if (el) el.textContent = g ? (g.f16 ? '사용 가능' : '사용 가능 (고정밀 모델은 더 큰 파일로 받습니다)') : '사용할 수 없음 (CPU로 바꾸며 느립니다)'; });
   if (navigator.storage && navigator.storage.persisted) {
     navigator.storage.persisted().then(p => { const el = $('#persistState'); if (el) el.textContent = p ? '보호됨' : '보호되지 않음'; const b = $('#persistBtn'); if (b) b.hidden = !!p; }).catch(() => {});
     if (navigator.storage.estimate) navigator.storage.estimate().then(e => { const el = $('#usageState'); if (el) el.textContent = `${(e.usage / 1048576).toFixed(1)}MB`; }).catch(() => {});
@@ -1053,7 +1134,7 @@ ACT['del-material'] = async el => {
   const c = clientById(el.dataset.id); if (!c) return; const m = c.materials.find(x => x.id === el.dataset.mid); if (!m) return;
   if (!confirm(`'${m.title}' 자료를 목록에서 삭제할까요?`)) return;
   const c2 = { ...c, materials: c.materials.filter(x => x.id !== m.id), updatedAt: nowISO() };
-  await DB.put('clients', c2); replaceClient(c2); toast('자료를 삭제했습니다.'); render();
+  await DB.write(['clients', 'files'], o => { o('clients').put(c2); if (m.fileId) o('files').delete(m.fileId); }); replaceClient(c2); toast('자료를 삭제했습니다.'); render();
 };
 ACT['print-client'] = el => openPrintModal(el.dataset.id);
 ACT['open-backup'] = () => openBackup();
@@ -1076,7 +1157,7 @@ ACT['wipe-all'] = async () => {
   if (prompt("정말 지우려면 '삭제'라고 입력하세요.") !== '삭제') { toast('삭제를 취소했습니다.'); return; }
   await wipeAll(); location.replace(location.pathname);
 };
-async function wipeAll() { await DB.write(['clients', 'sessions', 'sketches', 'meta'], o => { ['clients', 'sessions', 'sketches', 'meta'].forEach(n => o(n).clear()); }); }
+async function wipeAll() { const ALL = ['clients', 'sessions', 'sketches', 'meta', 'recordings', 'audio', 'audioChunks', 'transcripts', 'files']; await DB.write(ALL, o => { ALL.forEach(n => o(n).clear()); }); try { await caches.delete('transformers-cache'); } catch (e) {} }
 
 /* ════════════════════════════════════════
    내담자 등록·수정
@@ -1118,7 +1199,7 @@ function openClientForm(id) {
   <div class="fgrid">
     <div class="field"><label>다음 예약일</label><input class="inp" type="date" id="cf_nd" value="${esc(c.nextDate)}"></div>
     <div class="field"><label>예약 시간</label><input class="inp" type="time" id="cf_nt" value="${esc(c.nextTime)}"></div>
-    <div class="field full"><div class="checks"><label><input type="checkbox" id="cf_c1" ${c.consent.counsel ? 'checked' : ''}> 상담 동의서를 받았습니다</label><label><input type="checkbox" id="cf_c2" ${c.consent.privacy ? 'checked' : ''}> 개인정보 수집·이용 동의를 받았습니다</label></div></div>
+    <div class="field full"><div class="checks"><label><input type="checkbox" id="cf_c1" ${c.consent.counsel ? 'checked' : ''}> 상담 동의서를 받았습니다</label><label><input type="checkbox" id="cf_c2" ${c.consent.privacy ? 'checked' : ''}> 개인정보 수집·이용 동의를 받았습니다</label><label><input type="checkbox" id="cf_c3" ${c.consent.record ? 'checked' : ''}> 녹음 동의를 받았습니다</label></div></div>
     <div class="field full"><label>메모</label><textarea class="inp autogrow" id="cf_memo" placeholder="기타 특이사항을 적습니다.">${esc(c.memo)}</textarea></div>
   </div>`;
   const foot = `${ex ? `<button class="btn danger left" data-m="del">${icon('trash', 16)} 내담자 삭제</button>` : ''}<button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="save">${icon('check', 18)} 저장</button>`;
@@ -1129,7 +1210,7 @@ function openClientForm(id) {
     goals: $('#cf_goals', w).value.trim(), status: $('#cf_status', w).value, risk: $('#cf_risk', w).value, startDate: $('#cf_start', w).value,
     totalSessions: Math.max(0, parseInt($('#cf_total', w).value) || 0), referral: $('#cf_ref', w).value.trim(), closedDate: $('#cf_closed', w).value,
     closeReason: $('#cf_reason', w).value.trim(), family: $('#cf_family', w).value.trim(), guardian: $('#cf_guard', w).value.trim(),
-    nextDate: $('#cf_nd', w).value, nextTime: $('#cf_nt', w).value, consent: { counsel: $('#cf_c1', w).checked, privacy: $('#cf_c2', w).checked }, memo: $('#cf_memo', w).value.trim()
+    nextDate: $('#cf_nd', w).value, nextTime: $('#cf_nt', w).value, consent: { counsel: $('#cf_c1', w).checked, privacy: $('#cf_c2', w).checked, record: $('#cf_c3', w).checked }, memo: $('#cf_memo', w).value.trim()
   });
   const m = openModal({
     title: ex ? `${ex.name} 님 정보 수정` : '새 내담자 등록', body, foot, size: 'lg',
@@ -1155,16 +1236,20 @@ function openClientForm(id) {
     if (ex) render(); else go('#/client/' + encodeURIComponent(rec.id));
   };
   m.handlers.del = async () => {
-    const ss = S.sessions.filter(s => s.clientId === ex.id);
-    if (!confirm(`${ex.name} 님의 정보와 상담 일지 ${ss.length}건, 자료 목록을 모두 삭제합니다. 삭제한 뒤에는 되돌릴 수 없습니다. 계속할까요?`)) return;
-    tomb('clients', ex.id); ss.forEach(s => tomb('sessions', s.id));
+    const ss = S.sessions.filter(s => s.clientId === ex.id); const rs = S.recordings.filter(r => r.clientId === ex.id);
+    if (Rec.cur && Rec.cur.cid === ex.id) { toast('녹음하고 있는 내담자는 삭제할 수 없습니다. 녹음을 먼저 끝내세요.'); return; }
+    if (STT.job && rs.some(r => r.id === STT.job.recId)) { toast('이 내담자의 녹음을 텍스트로 바꾸는 중입니다. 변환을 멈춘 뒤 삭제하세요.'); return; }
+    if (!confirm(`${ex.name} 님의 정보와 상담 일지 ${ss.length}건, 녹음 ${rs.length}건, 자료 목록을 모두 삭제합니다. 삭제한 뒤에는 되돌릴 수 없습니다. 계속할까요?`)) return;
+    tomb('clients', ex.id); ss.forEach(s => tomb('sessions', s.id)); rs.forEach(r => tomb('recordings', r.id));
     try {
-      await DB.write(['clients', 'sessions', 'sketches', 'meta'], o => {
+      await DB.write(['clients', 'sessions', 'sketches', 'meta', 'recordings', 'audio', 'transcripts', 'files'], o => {
         o('clients').delete(ex.id); ss.forEach(s => { o('sessions').delete(s.id); o('sketches').delete(s.id); });
+        rs.forEach(r => { o('recordings').delete(r.id); o('audio').delete(r.id); o('transcripts').delete(r.id); });
+        ex.materials.forEach(m => { if (m.fileId) o('files').delete(m.fileId); });
         o('meta').delete('draft:' + ex.id); o('meta').put({ key: 'deleted', value: S.deleted });
       });
     } catch (err) { toast('삭제하지 못했습니다: ' + err.message); return; }
-    S.clients = S.clients.filter(x => x.id !== ex.id); S.sessions = S.sessions.filter(s => s.clientId !== ex.id);
+    S.clients = S.clients.filter(x => x.id !== ex.id); S.sessions = S.sessions.filter(s => s.clientId !== ex.id); S.recordings = S.recordings.filter(r => r.clientId !== ex.id);
     await closeModal(m, true); toast('내담자를 삭제했습니다.'); go('#/', { replace: true });
   };
 }
@@ -1203,6 +1288,7 @@ async function openSessionEditor(cid, sid) {
     <div class="field full"><label>상담자 소견·개입 <span class="opt">(선택)</span></label><textarea class="inp autogrow" id="se_obs" placeholder="관찰한 점, 사용한 개입 기법, 사례 개념화 메모를 적습니다.">${esc(f.observation)}</textarea></div>
     <div class="field full"><label>다음 회기 계획·과제 <span class="opt">(선택)</span></label><textarea class="inp autogrow" id="se_plan" placeholder="다음 회기에 다룰 내용과 내담자에게 준 과제를 적습니다.">${esc(f.plan)}</textarea></div>
     <div class="field full"><label>S펜 메모</label><div id="se_sk"></div></div>
+    <div class="field full"><label>녹음 <span class="opt">(이 회기에 연결할 녹음을 고릅니다)</span></label><div id="se_rec"></div></div>
     ${!ex ? `<div class="field full"><label>다음 예약 <span class="opt">(정해 두면 홈 화면과 일정에 표시됩니다)</span></label>
       <div class="appt-row"><input type="date" class="inp" id="se_nd" value="${esc(nd)}"><input type="time" class="inp" id="se_nt" value="${esc(nt)}"></div>
       <div class="quick"><button type="button" class="btn sm" data-m="nd7">상담일 +1주</button><button type="button" class="btn sm" data-m="nd14">상담일 +2주</button><button type="button" class="btn sm" data-m="ndclr">예약 없음</button></div></div>` : ''}
@@ -1231,10 +1317,20 @@ async function openSessionEditor(cid, sid) {
     } else box.innerHTML = `<button type="button" class="btn" data-m="sk">${icon('pen', 18)} S펜으로 메모 쓰기</button>`;
   };
   const onKey = e => { if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S') && modalStack[modalStack.length - 1] === m) { e.preventDefault(); m.handlers.save(); } };
+  const linked = new Set(S.recordings.filter(r => r.clientId === cid && (ex ? r.sessionId === ex.id : (!r.sessionId && (r.status === 'recording' || isoOf(new Date(r.createdAt)) === f.date)))).map(r => r.id));
+  const renderRecs = () => {
+    const box = $('#se_rec', m.el); if (!box) return;
+    const list = S.recordings.filter(r => r.clientId === cid && (!r.sessionId || (ex && r.sessionId === ex.id) || linked.has(r.id))).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const active = Rec.cur && Rec.cur.cid === cid;
+    box.innerHTML = `${list.length ? `<div class="se-recs">${list.map(r => `<label><input type="checkbox" data-rid="${esc(r.id)}" ${linked.has(r.id) ? 'checked' : ''}> ${icon('mic', 16)} ${fmtDateTime(r.createdAt)} · ${r.status === 'recording' ? '<b style="color:var(--red)">녹음 중</b>' : fmtDurK(r.duration)}${r.tStatus === 'done' ? ' · 녹취록 있음' : ''}</label>`).join('')}</div>` : '<p class="small muted" style="margin:0">연결할 녹음이 없습니다.</p>'}
+      <div class="quick">${active ? '<span class="small muted">녹음하고 있습니다. 화면 아래 막대에서 녹음을 끝낼 수 있습니다.</span>' : `<button type="button" class="btn sm" data-m="recgo" ${Rec.cur ? 'disabled' : ''}>${icon('mic', 16)} 지금 녹음 시작</button>`}</div>`;
+    $$('input[data-rid]', box).forEach(ch => ch.addEventListener('change', () => { ch.checked ? linked.add(ch.dataset.rid) : linked.delete(ch.dataset.rid); }));
+  };
+  const onRec = () => { if (Rec.cur && Rec.cur.cid === cid) linked.add(Rec.cur.id); renderRecs(); };
   const m = openModal({
     title, body, foot, size: 'lg',
     isDirty: () => restored || skChanged || JSON.stringify(read(m.el)) !== base,
-    onClose: () => { saveDraft.cancel(); document.removeEventListener('keydown', onKey); if (!saved && !ex) DB.del('meta', 'draft:' + cid).catch(() => {}); },
+    onClose: () => { saveDraft.cancel(); document.removeEventListener('keydown', onKey); document.removeEventListener('rec-change', onRec); if (!saved && !ex) DB.del('meta', 'draft:' + cid).catch(() => {}); },
     onMount(w) {
       base = JSON.stringify(read(w));
       $$('.seg[id]', w).forEach(seg => seg.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; $$('button', seg).forEach(x => x.classList.toggle('on', x === b)); saveDraft(); }));
@@ -1242,7 +1338,8 @@ async function openSessionEditor(cid, sid) {
       document.addEventListener('keydown', onKey);
     }
   });
-  renderSk();
+  renderSk(); renderRecs(); document.addEventListener('rec-change', onRec);
+  m.handlers.recgo = async () => { if (await Rec.start(cid)) onRec(); };
   const setNext = days => { const r = read(m.el); const b = r.date || todayISO(); $('#se_nd', m.el).value = addDaysISO(b, days); if (!$('#se_nt', m.el).value) $('#se_nt', m.el).value = r.time || c.nextTime || ''; saveDraft(); };
   m.handlers.nd7 = () => setNext(7);
   m.handlers.nd14 = () => setNext(14);
@@ -1271,6 +1368,9 @@ async function openSessionEditor(cid, sid) {
     const i = S.sessions.findIndex(s => s.id === rec.id); if (i >= 0) S.sessions[i] = rec; else S.sessions.push(rec);
     if (ink) S.sketchCache.set(rec.id, sketch); else S.sketchCache.delete(rec.id);
     if (cl) replaceClient(cl);
+    const relink = S.recordings.filter(x => x.clientId === cid && (linked.has(x.id) ? x.sessionId !== rec.id : x.sessionId === rec.id));
+    for (const x of relink) await putRec({ ...x, sessionId: linked.has(x.id) ? rec.id : null, updatedAt: nowISO() });
+    if (Rec.cur && linked.has(Rec.cur.id)) Rec.cur.sessionId = rec.id;
     if (rec.mode !== S.settings.defaultMode) { S.settings.defaultMode = rec.mode; saveSettings(); }
     requestPersist();
     await closeModal(m, true); toast('상담 일지를 저장했습니다.'); render();
@@ -1327,7 +1427,7 @@ function openMaterialForm(cid, mid) {
   });
   m.handlers.save = async () => {
     const title = $('#mt_title', m.el).value.trim(); if (!title) { toast('자료명을 입력하세요.'); return; }
-    const item = { id: ex ? ex.id : uid(), title, link: $('#mt_link', m.el).value.trim(), date: $('#mt_date', m.el).value || todayISO(), note: $('#mt_note', m.el).value.trim() };
+    const item = { ...(ex || {}), id: ex ? ex.id : uid(), title, link: $('#mt_link', m.el).value.trim(), date: $('#mt_date', m.el).value || todayISO(), note: $('#mt_note', m.el).value.trim() };
     const c2 = { ...c, materials: ex ? c.materials.map(x => x.id === ex.id ? item : x) : [...c.materials, item], updatedAt: nowISO() };
     await DB.put('clients', c2); replaceClient(c2); await closeModal(m, true); toast('자료를 저장했습니다.'); render();
   };
@@ -1594,6 +1694,531 @@ function openDrawing(initial, { title = 'S펜 메모', onDone } = {}) {
 }
 
 /* ════════════════════════════════════════
+   상담 녹음 (기기 안에만 저장합니다)
+   ════════════════════════════════════════ */
+function fmtDur(ms) { const t = Math.max(0, Math.round((ms || 0) / 1000)); const h = Math.floor(t / 3600), mi = Math.floor(t / 60) % 60, se = t % 60; return h ? `${h}:${pad(mi)}:${pad(se)}` : `${mi}:${pad(se)}`; }
+function fmtDurK(ms) { const t = Math.max(0, Math.round((ms || 0) / 1000)); const h = Math.floor(t / 3600), mi = Math.floor(t / 60) % 60, se = t % 60; return [h ? h + '시간' : '', mi ? mi + '분' : '', !h && se ? se + '초' : ''].filter(Boolean).join(' ') || '0초'; }
+function fmtSize(b) { b = b || 0; return b >= 1048576 ? (b / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(b / 1024)) + 'KB'; }
+function emit(name) { document.dispatchEvent(new CustomEvent(name)); }
+const Wake = {
+  lock: null, want: 0,
+  async on() { this.want++; await this.get(); },
+  async get() { if (!this.want || this.lock || !('wakeLock' in navigator) || document.hidden) return; try { this.lock = await navigator.wakeLock.request('screen'); this.lock.addEventListener('release', () => { this.lock = null; }); } catch (e) {} },
+  off() { this.want = Math.max(0, this.want - 1); if (!this.want && this.lock) { this.lock.release().catch(() => {}); this.lock = null; } }
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden) Wake.get(); });
+function recById(id) { return S.recordings.find(r => r.id === id); }
+function replaceRec(r) { const i = S.recordings.findIndex(x => x.id === r.id); if (i >= 0) S.recordings[i] = r; else S.recordings.push(r); }
+async function putRec(r) { await DB.put('recordings', r); replaceRec(r); }
+function audioExt(mime) { mime = mime || ''; return /mp4|m4a|aac/.test(mime) ? 'm4a' : /ogg/.test(mime) ? 'ogg' : /mpeg|mp3/.test(mime) ? 'mp3' : /wav/.test(mime) ? 'wav' : 'webm'; }
+// MediaRecorder가 만든 webm 파일은 길이 정보가 없어서, 한 번 끝까지 넘겨 길이를 알아냅니다.
+function fixAudioDuration(a) {
+  a.addEventListener('loadedmetadata', () => {
+    if (a.duration !== Infinity) return;
+    const back = () => { a.removeEventListener('durationchange', back); a.currentTime = 0; };
+    a.addEventListener('durationchange', back); a.currentTime = 1e101;
+  }, { once: true });
+}
+function probeDuration(blob) {
+  return new Promise(res => {
+    const a = new Audio(); const u = URL.createObjectURL(blob); let done = false;
+    const fin = v => { if (done) return; done = true; URL.revokeObjectURL(u); res(isFinite(v) && v > 0 ? Math.round(v * 1000) : 0); };
+    a.preload = 'metadata';
+    a.onloadedmetadata = () => { if (a.duration === Infinity) { a.ondurationchange = () => { if (a.duration !== Infinity) fin(a.duration); }; a.currentTime = 1e101; } else fin(a.duration); };
+    a.onerror = () => fin(0); setTimeout(() => fin(0), 15000); a.src = u;
+  });
+}
+const Rec = {
+  cur: null,
+  supported() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder); },
+  elapsed() { const c = this.cur; if (!c) return 0; return (c.paused ? c.pauseAt : Date.now()) - c.startAt - c.pausedMs; },
+  async start(cid) {
+    if (!this.supported()) { alert('이 브라우저에서는 녹음할 수 없습니다. 크롬이나 엣지의 최신 버전에서 앱을 여세요.'); return false; }
+    if (this.cur) { toast('이미 녹음하고 있습니다. 지금 녹음을 끝낸 뒤에 새로 시작하세요.'); return false; }
+    const c = clientById(cid); if (!c) return false;
+    if (!c.consent.record) {
+      if (!confirm(`${c.name} 님에게 녹음 동의를 받았나요?\n\n상담 내용을 녹음하려면 내담자의 동의가 필요합니다. [확인]을 누르면 내담자 정보에 '녹음 동의 받음'으로 표시하고 녹음을 시작합니다.`)) return false;
+      const c2 = { ...c, consent: { ...c.consent, record: true }, updatedAt: nowISO() }; await DB.put('clients', c2); replaceClient(c2);
+    }
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+    catch (e) { toast(e && e.name === 'NotAllowedError' ? '마이크 사용이 허용되지 않았습니다. 브라우저의 사이트 설정에서 마이크를 허용한 뒤 다시 시도하세요.' : '마이크를 열지 못했습니다: ' + ((e && e.message) || e), 5500); return false; }
+    const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } }) || '';
+    let mr;
+    try { mr = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : { audioBitsPerSecond: 32000 }); }
+    catch (e) { stream.getTracks().forEach(t => t.stop()); toast('녹음을 시작하지 못했습니다: ' + e.message); return false; }
+    const id = uid(), now = nowISO();
+    await putRec({ id, clientId: cid, sessionId: null, title: '', createdAt: now, updatedAt: now, duration: 0, mime: mr.mimeType || mime || 'audio/webm', size: 0, status: 'recording', source: 'app', tStatus: 'none', tProgress: 0 });
+    const cur = { id, cid, mr, stream, seq: 0, startAt: Date.now(), pausedMs: 0, paused: false, pauseAt: 0, pending: Promise.resolve() };
+    mr.ondataavailable = e => {
+      if (!e.data || !e.data.size) return;
+      const seq = cur.seq++; const blob = e.data;
+      cur.pending = cur.pending.then(() => DB.put('audioChunks', { id: `${id}:${String(seq).padStart(6, '0')}`, recId: id, seq, blob })).catch(err => { cur.saveError = err; });
+    };
+    mr.onerror = () => { toast('녹음 도중 문제가 생겨 녹음을 멈췄습니다. 지금까지 녹음한 내용은 저장합니다.', 5000); this.stop(); };
+    const track = stream.getAudioTracks()[0];
+    if (track) track.addEventListener('ended', () => { if (this.cur === cur) { toast('마이크가 끊겨 녹음을 멈췄습니다. 지금까지 녹음한 내용은 저장합니다.', 5000); this.stop(); } });
+    try { cur.ac = new AudioContext(); const src = cur.ac.createMediaStreamSource(stream); cur.an = cur.ac.createAnalyser(); cur.an.fftSize = 1024; src.connect(cur.an); cur.buf = new Float32Array(cur.an.fftSize); } catch (e) {}
+    mr.start(10000);
+    this.cur = cur; Wake.on();
+    cur.timer = setInterval(() => this.tick(), 250);
+    this.renderBar(); emit('rec-change');
+    toast('녹음을 시작했습니다. 녹음하는 동안 화면을 끄거나 다른 앱으로 바꾸지 마세요.', 5000);
+    return true;
+  },
+  pause() { const c = this.cur; if (!c || c.paused || c.mr.state !== 'recording') return; c.mr.pause(); c.paused = true; c.pauseAt = Date.now(); this.renderBar(); },
+  resume() { const c = this.cur; if (!c || !c.paused) return; c.mr.resume(); c.pausedMs += Date.now() - c.pauseAt; c.paused = false; this.renderBar(); },
+  async stop() {
+    const c = this.cur; if (!c || c.stopping) return null; c.stopping = true;
+    if (c.paused) { c.pausedMs += Date.now() - c.pauseAt; c.paused = false; }
+    const dur = this.elapsed();
+    await new Promise(res => { c.mr.addEventListener('stop', res, { once: true }); try { if (c.mr.state !== 'inactive') c.mr.stop(); else res(); } catch (e) { res(); } setTimeout(res, 4000); });
+    await c.pending;
+    c.stream.getTracks().forEach(t => t.stop()); try { if (c.ac) c.ac.close(); } catch (e) {}
+    clearInterval(c.timer); Wake.off(); this.cur = null; this.renderBar();
+    const r = await this.finalize(c.id, dur);
+    emit('rec-change');
+    if (r) toast(`녹음을 저장했습니다. (${fmtDurK(r.duration)})`); else toast('녹음된 내용이 없어 저장하지 않았습니다.');
+    return r;
+  },
+  async finalize(id, dur, recovered) {
+    const chunks = (await DB.getRange('audioChunks', id + ':', id + ':\uffff')).sort((a, b) => a.seq - b.seq);
+    const meta = recById(id) || await DB.get('recordings', id);
+    if (!meta) return null;
+    if (!chunks.length) { await DB.del('recordings', id); S.recordings = S.recordings.filter(r => r.id !== id); return null; }
+    const blob = new Blob(chunks.map(k => k.blob), { type: (meta.mime || chunks[0].blob.type || 'audio/webm').split(';')[0] });
+    const m2 = { ...meta, status: 'done', duration: dur || meta.duration || chunks.length * 10000, size: blob.size, updatedAt: nowISO() };
+    if (recovered) m2.title = m2.title || '중간에 끊긴 녹음을 되살림';
+    await DB.write(['recordings', 'audio', 'audioChunks'], o => { o('audio').put({ id, blob }); o('recordings').put(m2); chunks.forEach(k => o('audioChunks').delete(k.id)); });
+    replaceRec(m2); requestPersist();
+    return m2;
+  },
+  tick() {
+    const c = this.cur; if (!c) return;
+    $('#recTime').textContent = fmtDur(this.elapsed());
+    let w = 0;
+    if (c.an && !c.paused) { c.an.getFloatTimeDomainData(c.buf); let sq = 0; for (const v of c.buf) sq += v * v; w = Math.min(100, Math.round(Math.sqrt(sq / c.buf.length) * 400)); }
+    $('#recLevel').style.width = w + '%';
+  },
+  renderBar() {
+    const bar = $('#recBar'), c = this.cur;
+    bar.hidden = !c; if (!c) return;
+    const cl = clientById(c.cid);
+    $('#recWho').textContent = cl ? cl.name + ' 님' : '';
+    bar.classList.toggle('paused', !!c.paused);
+    $('#recPause').innerHTML = c.paused ? `${icon('play', 16)}<span>이어서 녹음</span>` : `${icon('pause', 16)}<span>일시정지</span>`;
+    this.tick();
+  }
+};
+window.addEventListener('beforeunload', e => { if (Rec.cur || STT.job) { e.preventDefault(); e.returnValue = ''; } });
+ACT['rec-start'] = async el => { if (await Rec.start(el.dataset.id)) render(); };
+ACT['rec-pause'] = () => { if (Rec.cur && Rec.cur.paused) Rec.resume(); else Rec.pause(); };
+ACT['rec-stop'] = async () => { if (!Rec.cur) return; if (!confirm('녹음을 끝내고 저장할까요?')) return; await Rec.stop(); };
+ACT['rec-open'] = el => openRecModal(el.dataset.id);
+ACT['rec-import'] = el => pickFile(f => importAudioFile(el.dataset.id, f), { accept: 'audio/*' });
+document.addEventListener('rec-change', () => { if (!modalStack.length && route().name === 'client') render(); });
+document.addEventListener('stt-change', () => {
+  if (modalStack.length || route().name !== 'client' || S.tab !== 'recordings') return;
+  const c = clientById(route().id); const b = $('#tabBody'); if (c && b) b.innerHTML = recordingsHTML(c);
+});
+async function importAudioFile(cid, file) {
+  if (!/^audio\//.test(file.type) && !/\.(m4a|mp3|wav|webm|ogg|aac|amr|3gp|mp4)$/i.test(file.name)) { toast('녹음 파일(m4a, mp3, wav 등)을 고르세요.'); return; }
+  toast('녹음 파일을 가져오는 중입니다.');
+  const dur = await probeDuration(file);
+  const id = uid(), now = nowISO();
+  const meta = { id, clientId: cid, sessionId: null, title: file.name, createdAt: file.lastModified ? new Date(file.lastModified).toISOString() : now, updatedAt: now, duration: dur, mime: file.type || 'audio/' + audioExt(file.name), size: file.size, status: 'done', source: 'import', tStatus: 'none', tProgress: 0 };
+  try { await DB.write(['recordings', 'audio'], o => { o('audio').put({ id, blob: file }); o('recordings').put(meta); }); }
+  catch (e) { toast('녹음 파일을 저장하지 못했습니다: ' + e.message, 5000); return; }
+  replaceRec(meta); requestPersist(); toast('녹음 파일을 가져왔습니다.'); S.tab = 'recordings'; render();
+}
+async function deleteRecording(id) {
+  tomb('recordings', id);
+  await DB.write(['recordings', 'audio', 'transcripts', 'meta'], o => { o('recordings').delete(id); o('audio').delete(id); o('transcripts').delete(id); o('meta').put({ key: 'deleted', value: S.deleted }); });
+  S.recordings = S.recordings.filter(r => r.id !== id);
+}
+function recRowHTML(r) {
+  const c = clientById(r.clientId); const s = r.sessionId ? S.sessions.find(x => x.id === r.sessionId) : null;
+  const sLabel = s ? `${fmtShort(s.date)} ${s.attendance === 'done' ? (statsOf(c).num.get(s.id) || '') + '회기' : ATT[s.attendance]} 일지와 연결됨` : '일지와 연결되지 않음';
+  const job = STT.job && STT.job.recId === r.id ? STT.job : null;
+  let tr;
+  if (r.status === 'recording') tr = '<span class="badge rk-3">녹음 중</span>';
+  else if (job) tr = `<span class="badge st-intake">텍스트로 바꾸는 중 ${Math.round((job.progress || 0) * 100)}%</span>`;
+  else if (r.tStatus === 'done') tr = '<span class="badge st-active">녹취록 있음</span>';
+  else if (r.tStatus === 'partial') tr = `<span class="badge st-hold">녹취록 ${Math.round((r.tProgress || 0) * 100)}%까지</span>`;
+  else tr = '<span class="badge st-closed">녹취록 없음</span>';
+  return `<li class="ritem" ${r.status !== 'recording' ? `data-act="rec-open" data-id="${esc(r.id)}"` : ''}><div class="m-ic rec">${icon('mic', 20)}</div><div class="m-main"><div class="m-title">${fmtDateTime(r.createdAt)}${r.status !== 'recording' ? ' · ' + fmtDurK(r.duration) : ''}</div><div class="small muted">${r.title ? esc(r.title) + ' · ' : ''}${esc(sLabel)}${r.size ? ' · ' + fmtSize(r.size) : ''}${r.status === 'noaudio' ? ' · 녹음 파일은 다른 기기에 있습니다' : ''}</div></div><div class="r-side">${tr}</div></li>`;
+}
+function recordingsHTML(c) {
+  const recs = S.recordings.filter(r => r.clientId === c.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const active = Rec.cur && Rec.cur.cid === c.id;
+  return `<div class="tab-tools"><p class="muted small" style="margin:0;flex:1;min-width:220px">상담 녹음을 이 기기 안에 보관하고 텍스트로 바꿉니다. 녹음과 녹취록은 기기 밖으로 나가지 않습니다.</p>
+    <button class="btn" data-act="rec-import" data-id="${esc(c.id)}">${icon('up', 18)} 녹음 파일 가져오기</button>
+    <button class="btn pri" data-act="rec-start" data-id="${esc(c.id)}" ${Rec.cur ? 'disabled' : ''}>${icon('mic', 18)} ${active ? '녹음 중' : '녹음 시작'}</button></div>
+    <ul class="mlist">${recs.length ? recs.map(recRowHTML).join('') : '<li class="empty">아직 녹음이 없습니다.</li>'}</ul>`;
+}
+function transcriptText(tr, withTime = true) { return (tr ? tr.segments : []).map(sg => (withTime ? `[${fmtDur(sg.s * 1000)}] ` : '') + sg.t).join('\n'); }
+async function openRecModal(id) {
+  const r0 = recById(id); if (!r0) return; const c = clientById(r0.clientId); if (!c) return;
+  const st = statsOf(c);
+  const aRec = await DB.get('audio', id);
+  const url = aRec ? URL.createObjectURL(aRec.blob) : null;
+  let tr = await DB.get('transcripts', id);
+  const sessOpts = st.list.slice().reverse().map(s => opt(s.id, r0.sessionId || '', `${fmtDate(s.date)} ${s.attendance === 'done' ? st.num.get(s.id) + '회기' : ATT[s.attendance]}`)).join('');
+  let trStale = false;
+  const onStt = () => { trStale = true; if (m.el.isConnected) renderTr(); };
+  const m = openModal({
+    title: `${c.name} 님 녹음 · ${fmtDateTime(r0.createdAt)}`, size: 'lg',
+    body: `${url ? '<audio controls preload="metadata" id="rm_audio" style="width:100%"></audio>' : '<div class="banner info">녹음 파일이 이 기기에 없습니다. 녹취록만 볼 수 있습니다.</div>'}
+      <div class="small muted" style="margin-top:6px">길이 ${fmtDurK(r0.duration)}${r0.size ? ' · ' + fmtSize(r0.size) : ''}${r0.source === 'import' ? ' · 가져온 파일' : ''}</div>
+      <div class="fgrid" style="margin-top:12px">
+        <div class="field"><label>연결할 상담 일지</label><select class="inp" id="rm_sess"><option value="">연결하지 않음</option>${sessOpts}</select></div>
+        <div class="field"><label>메모 <span class="opt">(선택)</span></label><input class="inp" id="rm_title" value="${esc(r0.title)}" placeholder="예: 3회기 후반부"></div>
+      </div>
+      <div class="fsec">녹취록</div><div id="rm_tr"></div>`,
+    foot: `<button class="btn danger left" data-m="del">${icon('trash', 16)} 녹음 삭제</button>${url ? `<button class="btn" data-m="dl">${icon('down', 16)} 녹음 내려받기</button>` : ''}<button class="btn pri" data-m="cancel">닫기</button>`,
+    onClose: () => { document.removeEventListener('stt-change', onStt); if (url) URL.revokeObjectURL(url); saveEdit.flush(); render(); }
+  });
+  const audio = $('#rm_audio', m.el);
+  if (audio) { fixAudioDuration(audio); audio.src = url; audio.addEventListener('timeupdate', () => { const t = audio.currentTime; $$('.tr-row', m.el).forEach(row => { const sg = tr && tr.segments[+row.dataset.i]; row.classList.toggle('now', !!sg && t >= sg.s && t < sg.e); }); }); }
+  document.addEventListener('stt-change', onStt);
+  $('#rm_sess', m.el).addEventListener('change', async e => { await putRec({ ...recById(id), sessionId: e.target.value || null, updatedAt: nowISO() }); toast(e.target.value ? '일지와 연결했습니다.' : '연결을 풀었습니다.'); });
+  $('#rm_title', m.el).addEventListener('change', async e => { await putRec({ ...recById(id), title: e.target.value.trim(), updatedAt: nowISO() }); });
+  const saveEdit = (() => { let t = null; const f = () => { t = null; if (tr) { tr.updatedAt = nowISO(); DB.put('transcripts', tr).catch(() => {}); } }; const g = () => { clearTimeout(t); t = setTimeout(f, 600); }; g.flush = () => { if (t) { clearTimeout(t); f(); } }; return g; })();
+  async function renderTr() {
+    const box = $('#rm_tr', m.el); if (!box) return;
+    const r = recById(id) || r0; const job = STT.job && STT.job.recId === id ? STT.job : null;
+    if (job || !tr || trStale) { saveEdit.flush(); tr = await DB.get('transcripts', id); trStale = false; }
+    const segs = tr ? tr.segments : []; const pct = Math.round((job ? job.progress : r.tProgress || 0) * 100);
+    let head = '';
+    if (job) head = `<div class="stt-run"><div class="stt-msg">${esc(job.msg)}</div><div class="bar wide"><i style="width:${job.dl != null ? Math.round(job.dl * 100) : pct}%"></i></div><div class="small muted">${job.dl != null ? '모델 내려받기 ' + Math.round(job.dl * 100) + '%' : `녹음의 ${pct}%까지 바꿨습니다${job.eta ? ` · 남은 시간 약 ${fmtDurK(job.eta)}` : ''}`}</div><div class="quick"><button class="btn sm" data-m="tstop">변환 멈추기</button></div></div>`;
+    else if (!STT.available()) head = '<div class="banner info">음성을 텍스트로 바꾸는 기능은 앱을 인터넷 주소(https)로 열었을 때만 쓸 수 있습니다.</div>';
+    else if (!url) head = segs.length ? '' : '<p class="small muted">녹음 파일이 이 기기에 없어 텍스트로 바꿀 수 없습니다.</p>';
+    else if (STT.job) head = '<div class="banner info">다른 녹음을 텍스트로 바꾸고 있습니다. 끝난 뒤에 다시 시도하세요.</div>';
+    else if (!tr || !(tr.doneUntil > 0)) head = `<p class="small" style="margin-top:0">녹음을 이 기기 안에서 텍스트로 바꿉니다. 녹음은 기기 밖으로 나가지 않습니다. ${(S.settings.sttReady || {}).small || (S.settings.sttReady || {}).turbo ? '' : '처음에는 음성 인식 모델(300~600MB)을 내려받으므로 와이파이에서 하세요. '}바꾸는 동안 앱을 켜 두세요.</p><button class="btn pri" data-m="tgo">${icon('text', 18)} 텍스트로 바꾸기</button>`;
+    else if (r.tStatus !== 'done') head = `<div class="row"><span class="small">녹음의 ${pct}%까지 바꿨습니다.</span><button class="btn pri sm" data-m="tgo">이어서 바꾸기</button></div>`;
+    else head = `<div class="row"><button class="btn sm" data-m="tcopy">전체 복사</button><button class="btn sm" data-m="tins">일지 '주요 내용'에 붙이기</button><button class="btn sm" data-m="ttxt">텍스트 파일로 내려받기</button>${url ? '<button class="btn sm ghost" data-m="tredo">처음부터 다시 바꾸기</button>' : ''}</div><p class="hint">글자를 눌러 바로 고칠 수 있습니다. 시간을 누르면 그 부분부터 들을 수 있습니다. 말하는 사람은 구분하지 못합니다.</p>`;
+    const list = segs.length ? `<div class="tr-list">${segs.map((sg, i) => `<div class="tr-row" data-i="${i}"><button type="button" class="tr-time" data-m="seek" data-s="${sg.s}">${fmtDur(sg.s * 1000)}</button><textarea class="tr-text autogrow" rows="1" data-i="${i}" ${job ? 'readonly' : ''}>${esc(sg.t)}</textarea></div>`).join('')}</div>`
+      : (tr && tr.doneUntil > 0 && !job ? '<div class="empty">알아들을 수 있는 말소리를 찾지 못했습니다.</div>' : '');
+    box.innerHTML = head + list;
+    bindAutogrow(box);
+    $$('textarea.tr-text', box).forEach(t => t.addEventListener('input', () => { if (!tr) return; tr.segments[+t.dataset.i].t = t.value; tr.edited = true; saveEdit(); }));
+  }
+  renderTr();
+  m.handlers.seek = b => { if (!audio) return; audio.currentTime = +b.dataset.s; audio.play().catch(() => {}); };
+  m.handlers.tgo = () => { STT.run(id); };
+  m.handlers.tstop = () => STT.cancel();
+  m.handlers.tcopy = async () => { saveEdit.flush(); try { await navigator.clipboard.writeText(transcriptText(tr)); toast('녹취록을 복사했습니다.'); } catch (e) { toast('복사하지 못했습니다.'); } };
+  m.handlers.ttxt = () => { saveEdit.flush(); downloadBlob(new Blob([`${c.name} 님 상담 녹취록\n녹음: ${fmtDateTime(r0.createdAt)} · ${fmtDurK(r0.duration)}\n\n${transcriptText(tr)}\n`], { type: 'text/plain;charset=utf-8' }), `녹취록_${c.name}_${isoOf(new Date(r0.createdAt))}.txt`); };
+  m.handlers.tins = async () => {
+    saveEdit.flush();
+    const sid = $('#rm_sess', m.el).value; if (!sid) { toast('먼저 위에서 연결할 상담 일지를 고르세요.'); return; }
+    const s = S.sessions.find(x => x.id === sid); if (!s) return;
+    if (!confirm(`${fmtDate(s.date)} 일지의 '주요 상담 내용' 끝에 녹취록 전체를 붙일까요?`)) return;
+    const s2 = { ...s, content: `${s.content ? s.content + '\n\n' : ''}[녹취록 · ${fmtDurK(r0.duration)}]\n${transcriptText(tr)}`, updatedAt: nowISO() };
+    await DB.put('sessions', s2); const i = S.sessions.findIndex(x => x.id === s2.id); S.sessions[i] = s2; toast('일지에 녹취록을 붙였습니다.');
+  };
+  m.handlers.tredo = async () => {
+    if (!confirm('지금 녹취록을 지우고 처음부터 다시 바꿀까요? 직접 고친 내용도 사라집니다.')) return;
+    await DB.del('transcripts', id); tr = null; await putRec({ ...recById(id), tStatus: 'none', tProgress: 0, updatedAt: nowISO() }); STT.run(id);
+  };
+  m.handlers.dl = () => { if (aRec) downloadBlob(aRec.blob, `녹음_${c.name}_${isoOf(new Date(r0.createdAt))}.${audioExt(aRec.blob.type || r0.mime)}`); };
+  m.handlers.del = async () => {
+    if (STT.job && STT.job.recId === id) { toast('텍스트로 바꾸는 중에는 삭제할 수 없습니다. 변환을 멈춘 뒤 삭제하세요.'); return; }
+    if (!confirm('이 녹음과 녹취록을 삭제할까요? 삭제한 뒤에는 되돌릴 수 없습니다.')) return;
+    await deleteRecording(id); await closeModal(m, true); toast('녹음을 삭제했습니다.');
+  };
+}
+
+/* ════════════════════════════════════════
+   음성을 텍스트로 바꾸기 (기기 안의 Whisper 모델)
+   ════════════════════════════════════════ */
+const STT_MODELS = { small: { name: '표준 모델(whisper-small)', size: '약 300MB' }, turbo: { name: '고정밀 모델(whisper-large-v3-turbo)', size: '약 600MB' } };
+const STT = {
+  w: null, job: null, seq: 0, waits: new Map(), loaded: null, gpu: undefined, onProgress: null, failed: new Set(),
+  available() { return /^https?:$/.test(location.protocol) && typeof Worker !== 'undefined' && typeof OfflineAudioContext !== 'undefined'; },
+  async gpuInfo() {
+    if (this.gpu !== undefined) return this.gpu;
+    this.gpu = null;
+    try { if (navigator.gpu) { const a = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }); if (a) this.gpu = { f16: a.features.has('shader-f16') }; } } catch (e) {}
+    return this.gpu;
+  },
+  async modelKey() {
+    const p = S.settings.sttModel || 'auto'; const g = await this.gpuInfo();
+    if (p === 'small' || this.failed.has('turbo')) return 'small';
+    if (p === 'turbo') return g ? 'turbo' : 'small';
+    return g && g.f16 && (navigator.deviceMemory || 8) >= 8 ? 'turbo' : 'small';
+  },
+  worker() {
+    if (this.w) return this.w;
+    this.w = new Worker('stt-worker.js', { type: 'module' });
+    this.w.onmessage = e => {
+      const d = e.data;
+      if (d.type === 'progress') { if (this.onProgress) this.onProgress(d); return; }
+      const p = this.waits.get(d.id); if (!p) return; this.waits.delete(d.id);
+      if (d.type === 'error') p.rej(new Error(d.message)); else p.res(d);
+    };
+    this.w.onerror = e => { const err = new Error((e && e.message) || '음성 변환 도구를 불러오지 못했습니다.'); this.waits.forEach(p => p.rej(err)); this.waits.clear(); try { this.w.terminate(); } catch (_) {} this.w = null; this.loaded = null; };
+    return this.w;
+  },
+  call(type, data, transfer) { const id = ++this.seq; return new Promise((res, rej) => { this.waits.set(id, { res, rej }); this.worker().postMessage({ id, type, ...data }, transfer || []); }); },
+  async load(key, onDl) {
+    if (this.loaded && this.loaded.key === key) return this.loaded;
+    const files = {};
+    this.onProgress = d => {
+      if (!d.file || !d.total) return;
+      files[d.file] = { l: d.loaded || 0, t: d.total };
+      let l = 0, t = 0; for (const f of Object.values(files)) { l += f.l; t += f.t; }
+      if (onDl) onDl(l, t);
+    };
+    const g = await this.gpuInfo();
+    const r = await this.call('load', { key, gpu: !!g, f16: !!(g && g.f16) });
+    this.onProgress = null;
+    this.loaded = { key: r.key || key, device: r.device };
+    if (this.loaded.key !== key) { this.failed.add(key); toast('고정밀 모델을 이 기기에서 실행하지 못해 표준 모델로 바꿉니다.', 5000); }
+    S.settings.sttReady = { ...(S.settings.sttReady || {}), [this.loaded.key]: true }; saveSettings();
+    return this.loaded;
+  },
+  cancel() { if (this.job) { this.job.cancel = true; this.job.msg = '지금 바꾸는 부분까지 마치고 멈춥니다.'; emit('stt-change'); } },
+  async run(recId) {
+    if (!this.available()) { toast('음성 변환은 앱을 인터넷 주소(https)로 열었을 때만 쓸 수 있습니다.'); return; }
+    if (this.job) { toast('이미 다른 녹음을 텍스트로 바꾸고 있습니다.'); return; }
+    const a = await DB.get('audio', recId); if (!a) { toast('녹음 파일이 이 기기에 없습니다.'); return; }
+    const key = await this.modelKey();
+    if (S.settings.sttModel === 'turbo' && key !== 'turbo') toast('이 기기에서는 고정밀 모델을 쓸 수 없어 표준 모델로 바꿉니다.', 4500);
+    const M = STT_MODELS[key];
+    if (!(S.settings.sttReady || {})[key] && !confirm(`처음 한 번 ${M.name}을 내려받습니다(${M.size}). 와이파이에 연결되어 있는지 확인하세요.\n\n모델은 이 기기에 저장되고, 녹음은 기기 밖으로 나가지 않습니다. 내려받을까요?`)) return;
+    const job = this.job = { recId, cancel: false, progress: (recById(recId) || {}).tProgress || 0, msg: '준비하고 있습니다.', eta: 0, dl: null };
+    emit('stt-change'); Wake.on();
+    try {
+      job.msg = '음성 인식 모델을 불러오는 중입니다.'; emit('stt-change');
+      await this.load(key, (l, t) => { job.msg = `음성 인식 모델을 내려받는 중입니다. (${fmtSize(l)} / ${fmtSize(t)})`; job.dl = t ? l / t : 0; emit('stt-change'); });
+      job.dl = null; job.msg = '녹음을 읽는 중입니다.'; emit('stt-change');
+      const pcm = await decode16k(a.blob);
+      const total = pcm.length / 16000;
+      const wins = splitWindows(pcm);
+      const tr = (await DB.get('transcripts', recId)) || { id: recId, segments: [], doneUntil: 0, createdAt: nowISO() };
+      tr.model = this.loaded.key;
+      const t0 = Date.now(); let doneSec = 0;
+      for (const w of wins) {
+        if (w.e <= (tr.doneUntil || 0) + 0.01) continue;
+        if (job.cancel) break;
+        job.msg = `${this.loaded.device === 'webgpu' ? 'GPU' : 'CPU'}로 텍스트로 바꾸는 중입니다.`;
+        if (!w.silent) {
+          const slice = pcm.slice(Math.round(w.s * 16000), Math.round(w.e * 16000));
+          const out = await this.call('run', { audio: slice }, [slice.buffer]);
+          const text = cleanTranscript(out.text);
+          if (text) tr.segments.push({ s: Math.round(w.s * 10) / 10, e: Math.round(w.e * 10) / 10, t: text });
+          doneSec += w.e - w.s;
+        }
+        tr.doneUntil = w.e; tr.updatedAt = nowISO();
+        await DB.put('transcripts', tr);
+        job.progress = Math.min(1, tr.doneUntil / total);
+        const remain = wins.filter(x => x.s >= w.e && !x.silent).reduce((sum, x) => sum + x.e - x.s, 0);
+        job.eta = doneSec > 0 ? Math.round((Date.now() - t0) / doneSec * remain) : 0;
+        await putRec({ ...recById(recId), tStatus: job.progress >= 0.999 ? 'done' : 'partial', tProgress: job.progress, updatedAt: nowISO() });
+        emit('stt-change');
+      }
+      if ((tr.doneUntil || 0) >= total - 0.05) {
+        tr.status = 'done'; await DB.put('transcripts', tr);
+        await putRec({ ...recById(recId), tStatus: 'done', tProgress: 1, updatedAt: nowISO() });
+        toast('녹음을 텍스트로 모두 바꿨습니다.');
+      } else if (job.cancel) toast('변환을 멈췄습니다. 나중에 이어서 바꿀 수 있습니다.');
+    } catch (e) {
+      console.error(e);
+      toast('텍스트로 바꾸지 못했습니다: ' + ((e && e.message) || e), 6500);
+    } finally { this.job = null; Wake.off(); emit('stt-change'); }
+  }
+};
+async function decode16k(blob) {
+  const ab = await blob.arrayBuffer();
+  const ctx = new OfflineAudioContext(1, 16000, 16000);
+  const buf = await ctx.decodeAudioData(ab);
+  if (buf.numberOfChannels === 1) return buf.getChannelData(0);
+  const n = buf.length, out = new Float32Array(n), k = buf.numberOfChannels;
+  for (let ch = 0; ch < k; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < n; i++) out[i] += d[i] / k; }
+  return out;
+}
+// 30초 안쪽에서 가장 조용한 지점을 골라 녹음을 나누고, 말소리가 거의 없는 구간은 건너뜁니다.
+function splitWindows(x, sr = 16000) {
+  const fl = sr / 10, nf = Math.ceil(x.length / fl), rms = new Float32Array(nf);
+  for (let f = 0; f < nf; f++) { let sq = 0; const a = f * fl, b = Math.min(x.length, a + fl); for (let i = a; i < b; i++) sq += x[i] * x[i]; rms[f] = Math.sqrt(sq / Math.max(1, b - a)); }
+  const sorted = Array.from(rms).sort((a, b) => a - b); const noise = sorted[Math.floor(sorted.length * 0.1)] || 0;
+  const thr = Math.max(noise * 3, 0.008);
+  const out = []; let sf = 0;
+  while (sf < nf) {
+    let ef;
+    if (nf - sf <= 295) ef = nf;
+    else { let best = sf + 290, bv = Infinity; for (let f = sf + 180; f <= sf + 294; f++) if (rms[f] < bv) { bv = rms[f]; best = f; } ef = best + 1; }
+    let voiced = 0; for (let f = sf; f < ef; f++) if (rms[f] > thr) voiced++;
+    out.push({ s: sf / 10, e: Math.min(x.length / sr, ef / 10), silent: voiced < 5 });
+    sf = ef;
+  }
+  return out;
+}
+const HALLUCINATIONS = [/시청해\s*주셔서\s*감사합니다/, /구독과\s*좋아요/, /좋아요와\s*구독/, /다음\s*영상에서\s*만나요/, /MBC\s*뉴스/, /자막\s*(제공|by)/i, /^\s*\[?(음악|박수|웃음)\]?\s*$/];
+function cleanTranscript(t) {
+  t = String(t || '').replace(/\s+/g, ' ').trim();
+  if (!t) return '';
+  if (t.length < 40 && HALLUCINATIONS.some(re => re.test(t))) return '';
+  const parts = t.split(/(?<=[.?!])\s+/); const out = [];
+  for (const p of parts) { if (out.length && out[out.length - 1] === p) continue; out.push(p); }
+  return out.join(' ').replace(/(\S.{1,19}?)(?:\s*\1){3,}/g, '$1').trim();
+}
+function sttCardHTML() {
+  if (!STT.available()) return `<section class="card"><h2>${icon('text', 18)} 음성 변환(녹취록)</h2><p class="small" style="margin:0">음성을 텍스트로 바꾸는 기능은 앱을 인터넷 주소(https)로 열었을 때만 쓸 수 있습니다.</p></section>`;
+  const ready = S.settings.sttReady || {};
+  return `<section class="card"><h2>${icon('text', 18)} 음성 변환(녹취록)</h2>
+    <p class="muted small" style="margin-top:-4px">녹음을 이 기기 안에서 텍스트로 바꿉니다. 녹음과 녹취록은 기기 밖으로 나가지 않고, 음성 인식 모델 파일만 처음 한 번 Hugging Face에서 내려받습니다.</p>
+    <div class="kv"><span>GPU 가속</span><b id="sttGpu">확인 중</b></div>
+    <div class="kv"><span>내려받은 모델</span><b>${[ready.small ? '표준' : '', ready.turbo ? '고정밀' : ''].filter(Boolean).join(', ') || '없음'}</b></div>
+    <div class="field" style="margin-top:12px;max-width:460px"><label>음성 인식 모델</label><select class="inp" id="st_stt">${opt('auto', S.settings.sttModel || 'auto', '자동 선택 (권장)')}${opt('small', S.settings.sttModel, '표준: whisper-small · 약 300MB')}${opt('turbo', S.settings.sttModel, '고정밀: whisper-large-v3-turbo · 약 600MB · GPU 필요')}</select></div>
+    <p class="hint">자동 선택은 GPU 가속을 쓸 수 있는 기기에서 고정밀 모델을, 그렇지 않은 기기에서 표준 모델을 고릅니다. 고정밀 모델이 한국어를 더 정확하게 알아듣습니다.</p>
+    <div class="row" style="margin-top:12px"><button class="btn" data-act="stt-pre">${icon('down', 16)} 지금 모델 내려받기</button><button class="btn danger" data-act="stt-clear">내려받은 모델 지우기</button></div>
+    <div id="sttPre" class="small muted" style="margin-top:8px"></div></section>`;
+}
+ACT['stt-pre'] = async el => {
+  if (STT.job) { toast('녹음을 바꾸는 중에는 모델을 따로 내려받을 수 없습니다.'); return; }
+  const key = await STT.modelKey(); const M = STT_MODELS[key];
+  if (!confirm(`${M.name}(${M.size})을 이 기기에 내려받을까요? 와이파이에 연결되어 있는지 확인하세요.`)) return;
+  el.disabled = true; const out = $('#sttPre');
+  try {
+    await STT.load(key, (l, t) => { if (out) out.textContent = `내려받는 중입니다. ${fmtSize(l)} / ${fmtSize(t)}`; });
+    toast(`${M.name}을 내려받았습니다. 이제 인터넷 없이도 녹음을 텍스트로 바꿀 수 있습니다.`, 5000); render();
+  } catch (e) { toast('모델을 내려받지 못했습니다: ' + e.message, 6000); if (out) out.textContent = ''; el.disabled = false; }
+};
+ACT['stt-clear'] = async () => {
+  if (STT.job) { toast('녹음을 바꾸는 중에는 지울 수 없습니다.'); return; }
+  if (!confirm('내려받은 음성 인식 모델을 지울까요? 다음에 텍스트로 바꿀 때 다시 내려받아야 합니다. 녹음과 녹취록은 지워지지 않습니다.')) return;
+  try { await caches.delete('transformers-cache'); } catch (e) {}
+  if (STT.w) { STT.w.terminate(); STT.w = null; } STT.loaded = null;
+  S.settings.sttReady = {}; await saveSettings(); toast('음성 인식 모델을 지웠습니다.'); render();
+};
+
+/* ════════════════════════════════════════
+   한글 파일 불러오기
+   ════════════════════════════════════════ */
+const DOC_KIND = { hwp: '한글 문서(hwp)', hwpx: '한글 문서(hwpx)', docx: '워드 문서(docx)', txt: '텍스트 파일' };
+ACT['doc-import'] = el => pickFile(files => startDocImport(files, el.dataset.id || ''), { accept: isCoarse() ? '' : '.hwp,.hwpx,.docx,.txt', multiple: true });
+ACT['doc-view'] = el => openDocView(el.dataset.id, el.dataset.mid);
+async function startDocImport(files, cid) {
+  if (!window.DocImport) { toast('문서 불러오기 도구를 읽지 못했습니다. 앱을 새로 고친 뒤 다시 시도하세요.'); return; }
+  toast('문서를 읽는 중입니다.');
+  const results = [];
+  for (const f of files) {
+    try {
+      const r = await DocImport.extract(f);
+      r.file = f; r.split = DocImport.splitSessions(r.lines, { year: new Date(f.lastModified || Date.now()).getFullYear() }); r.info = DocImport.detectClientInfo(r.lines);
+      results.push(r);
+    } catch (e) { results.push({ file: f, name: f.name, error: (e && e.message) || String(e) }); }
+  }
+  openDocImport(results, cid);
+}
+function guessClientName(names) {
+  for (const n of names) {
+    const base = n.replace(/\.[a-z0-9]+$/i, '').replace(/상담|기록|일지|축어록|보고서|회기|사례|내담자|접수|면접|면담|요약|정리|최종|수정|복사본|\d+/g, ' ');
+    const m = base.match(/[가-힣]{2,4}/); if (m) return m[0];
+  }
+  return '';
+}
+function openDocImport(results, cid) {
+  const ok = results.filter(r => !r.error), bad = results.filter(r => r.error);
+  if (!ok.length) { alert(bad.map(r => `${r.name}: ${r.error}`).join('\n')); return; }
+  const items = [];
+  ok.forEach((r, fi) => {
+    const ss = r.split.sessions.length ? r.split.sessions : [(() => { const f = DocImport.splitFields(r.lines); return { ...f, no: null, time: '', date: DocImport.findDate(r.name) || r.lines.map(l => DocImport.findDate(l)).find(Boolean) || isoOf(new Date(r.file.lastModified || Date.now())), text: r.text, single: true }; })()];
+    ss.forEach((s, si) => items.push({ ...s, fi, si, key: fi + '_' + si }));
+  });
+  const info = Object.assign({}, ...ok.map(r => r.info));
+  const INFO_LABEL = { chiefComplaint: '주호소 문제', family: '가족 관계', goals: '상담 목표', referral: '의뢰 경로', phone: '연락처' };
+  const clientsSorted = S.clients.slice().sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+  const total = items.length;
+  const itemHTML = it => {
+    const r = ok[it.fi]; const prev = [it.content, it.observation, it.plan].filter(Boolean).join('\n') || it.text;
+    return `<div class="di-item" data-k="${it.key}"><input type="checkbox" data-k="${it.key}" checked><div class="di-main">
+      <div class="di-head"><input type="date" class="inp" data-dk="${it.key}" value="${esc(it.date || '')}">${it.time ? `<span class="small">${esc(it.time)}</span>` : ''}<span class="badge ${it.no ? 'st-active' : 'st-closed'}">${it.no ? it.no + '회기' : (it.single ? '파일 전체' : '회기 표시 없음')}</span><span class="small muted">${esc(prev.length)}자</span></div>
+      <div class="di-prev">${esc(prev.slice(0, 220))}</div>
+      <details><summary class="small">나눈 내용 보기</summary><div class="di-full">${it.content ? `<b>주요 내용</b>\n${esc(it.content)}\n\n` : ''}${it.observation ? `<b>상담자 소견·개입</b>\n${esc(it.observation)}\n\n` : ''}${it.plan ? `<b>다음 회기 계획·과제</b>\n${esc(it.plan)}` : ''}</div></details>
+    </div></div>`;
+  };
+  const listHTML = ok.map((r, fi) => `<div class="di-file">${icon('file', 16)} ${esc(r.name)} <span class="small muted">· ${DOC_KIND[r.kind]} · ${r.split.sessions.length ? `회기 ${r.split.sessions.length}건을 찾았습니다` : '회기 표시를 찾지 못해 파일 전체를 일지 한 건으로 넣습니다'}</span></div>${items.filter(it => it.fi === fi).map(itemHTML).join('')}`).join('');
+  const m = openModal({
+    title: '한글 파일 불러오기', size: 'lg',
+    body: `<div class="fgrid">
+        <div class="field"><label>어느 내담자의 기록인가요?</label><select class="inp" id="di_client">${opt('__new', cid ? '' : '__new', '새 내담자로 등록')}${clientsSorted.map(c => opt(c.id, cid, c.name)).join('')}</select></div>
+        <div class="field" id="di_nameRow" ${cid ? 'hidden' : ''}><label>새 내담자 이름</label><input class="inp" id="di_name" value="${esc(guessClientName(ok.map(r => r.name)))}"></div>
+      </div>
+      <div class="flabel" style="margin-top:16px">불러오는 방식</div>
+      <label class="radio-card"><input type="radio" name="di_mode" value="split" checked><div><b>회기별 상담 일지로 나누기</b><div class="small muted">상담 일지 ${total}건으로 나눴습니다. 아래에서 날짜를 고치거나, 넣지 않을 일지의 표시를 끄세요.</div></div></label>
+      <label class="radio-card"><input type="radio" name="di_mode" value="doc"><div><b>문서로만 보관</b><div class="small muted">파일 내용을 그대로 '자료·문서'에 보관하고, 검색할 수 있게 합니다.</div></div></label>
+      <div class="checks" id="di_keepRow" style="margin:4px 0 8px"><label><input type="checkbox" id="di_keep" checked> 원본 파일과 전체 내용도 '자료·문서'에 함께 보관합니다</label></div>
+      ${Object.keys(info).length ? `<div class="flabel" style="margin-top:12px">내담자 정보에 넣을 항목 <span class="opt">(비어 있는 항목에만 넣습니다)</span></div><div class="checks col">${Object.entries(info).map(([k, v]) => `<label><input type="checkbox" data-info="${k}" checked> ${INFO_LABEL[k]}: ${esc(v.slice(0, 60))}</label>`).join('')}</div>` : ''}
+      ${bad.length ? `<div class="banner warn" style="margin-top:14px">${icon('alert', 20)}<span>${bad.map(r => `${esc(r.name)}: ${esc(r.error)}`).join('<br>')}</span></div>` : ''}
+      <div id="di_list">${listHTML}</div>`,
+    foot: `<button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="go">${icon('check', 18)} 가져오기</button>`,
+    onMount(w) {
+      $('#di_client', w).addEventListener('change', e => { $('#di_nameRow', w).hidden = e.target.value !== '__new'; });
+      $$('input[name=di_mode]', w).forEach(rd => rd.addEventListener('change', () => { const split = $('input[name=di_mode]:checked', w).value === 'split'; $('#di_list', w).hidden = !split; $('#di_keepRow', w).hidden = !split; }));
+      $$('.di-item > input[type=checkbox]', w).forEach(ch => ch.addEventListener('change', () => ch.closest('.di-item').classList.toggle('off', !ch.checked)));
+    }
+  });
+  m.handlers.go = async b => {
+    const w = m.el; const target = $('#di_client', w).value; let c;
+    if (target === '__new') {
+      const name = $('#di_name', w).value.trim(); if (!name) { toast('새 내담자 이름을 입력하세요.'); return; }
+      const dates = items.map(it => it.date).filter(Boolean).sort();
+      c = normClient({ name, startDate: dates[0] || todayISO() });
+    } else c = clone(clientById(target));
+    const mode = $('input[name=di_mode]:checked', w).value; const keep = mode === 'doc' || $('#di_keep', w).checked;
+    const chosen = mode === 'split' ? items.filter(it => $(`.di-item > input[data-k="${it.key}"]`, w).checked) : [];
+    if (mode === 'split' && !chosen.length && !keep) { toast('가져올 일지를 하나 이상 고르세요.'); return; }
+    $$('input[data-info]', w).forEach(ch => { if (ch.checked && !c[ch.dataset.info]) c[ch.dataset.info] = info[ch.dataset.info]; });
+    b.disabled = true;
+    const now = nowISO(); const newSess = []; let skipped = 0;
+    for (const it of chosen) {
+      const r = ok[it.fi];
+      const id = 'H' + hashStr(`${c.id}|${r.name}|${r.file.size}|${it.si}`) + hashStr(`h${c.id}|${r.name}|${it.si}`);
+      if (S.sessions.some(x => x.id === id)) { skipped++; continue; }
+      const date = $(`input[data-dk="${it.key}"]`, w).value || it.date || todayISO();
+      newSess.push({ id, clientId: c.id, date, time: it.time || '', mode: '대면', attendance: 'done', content: it.content || (it.observation || it.plan ? '' : it.text), observation: it.observation || '', plan: it.plan || '', hasSketch: false, source: 'doc', sourceFile: r.name, createdAt: now, updatedAt: now });
+    }
+    const files = [], mats = [];
+    if (keep) for (const r of ok) {
+      const fid = 'F' + hashStr(`${c.id}|${r.name}|${r.file.size}`) + hashStr(`f${r.name}|${r.file.size}`);
+      if (c.materials.some(x => x.fileId === fid)) continue;
+      files.push({ id: fid, blob: r.file, name: r.name, type: r.file.type || '', clientId: c.id, updatedAt: now });
+      mats.push({ id: uid(), kind: 'doc', title: r.name, date: todayISO(), note: `${DOC_KIND[r.kind]} · ${r.lines.length}줄`, link: '', fileId: fid, fileName: r.name, fileKind: r.kind, text: r.text });
+    }
+    c.materials = [...c.materials, ...mats]; c.updatedAt = now;
+    try { await DB.write(['clients', 'sessions', 'files'], o => { o('clients').put(c); newSess.forEach(s => o('sessions').put(s)); files.forEach(f => o('files').put(f)); }); }
+    catch (err) { b.disabled = false; toast('가져오지 못했습니다: ' + err.message, 5000); return; }
+    replaceClient(c); S.sessions.push(...newSess); requestPersist();
+    await closeModal(m, true);
+    toast([newSess.length ? `상담 일지 ${newSess.length}건을 넣었습니다.` : '', mats.length ? `문서 ${mats.length}건을 보관했습니다.` : '', skipped ? `이미 가져온 일지 ${skipped}건은 건너뛰었습니다.` : ''].filter(Boolean).join(' ') || '새로 넣을 내용이 없습니다.', 5000);
+    S.tabClient = c.id; S.tab = newSess.length ? 'sessions' : 'materials';
+    go('#/client/' + encodeURIComponent(c.id));
+  };
+}
+async function openDocView(cid, mid) {
+  const c = clientById(cid); if (!c) return; const d = c.materials.find(x => x.id === mid); if (!d) return;
+  const m = openModal({
+    title: d.title, size: 'lg',
+    body: `<div class="small muted">${d.date ? fmtDate(d.date) + ' 불러옴 · ' : ''}${esc(d.note || '')}</div>
+      <label class="search" style="margin-top:12px">${icon('search', 18)}<input id="dv_q" type="search" placeholder="문서 안에서 찾기" autocomplete="off"></label>
+      <div class="doc-text" id="dv_text">${esc(d.text || '')}</div>`,
+    foot: `<button class="btn left" data-m="split">${icon('fileup', 16)} 회기별 일지로 다시 나누기</button>${d.fileId ? `<button class="btn" data-m="dl">${icon('down', 16)} 원본 내려받기</button>` : ''}<button class="btn pri" data-m="cancel">닫기</button>`,
+    onMount(w) {
+      $('#dv_q', w).addEventListener('input', e => {
+        const q = e.target.value.trim().toLowerCase(); const box = $('#dv_text', w); box.innerHTML = hl(d.text || '', q);
+        const mk = box.querySelector('mark'); if (mk) mk.scrollIntoView({ block: 'center' });
+      });
+    }
+  });
+  const getFile = async () => { const f = d.fileId ? await DB.get('files', d.fileId) : null; return f ? new File([f.blob], f.name || d.title, { type: f.type || '' }) : new File([d.text || ''], (d.title || '문서').replace(/\.[a-z0-9]+$/i, '') + '.txt', { type: 'text/plain' }); };
+  m.handlers.dl = async () => { const f = d.fileId ? await DB.get('files', d.fileId) : null; if (f) downloadBlob(f.blob, f.name || d.title); else toast('원본 파일이 이 기기에 없습니다.'); };
+  m.handlers.split = async () => { const f = await getFile(); await closeModal(m, true); startDocImport([f], cid); };
+}
+
+/* ════════════════════════════════════════
    인쇄·PDF
    ════════════════════════════════════════ */
 function openPrintModal(cid) {
@@ -1682,15 +2307,21 @@ async function decryptJSON(o, pw) {
   const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(o.iv) }, key, unb64(o.payload));
   return JSON.parse(new TextDecoder().decode(pt));
 }
-async function exportBackup(pw) {
-  const [clients, sessions, sketches] = await Promise.all([DB.getAll('clients'), DB.getAll('sessions'), DB.getAll('sketches')]);
-  const data = { clients, sessions, sketches, deleted: S.deleted, settings: { counselorName: S.settings.counselorName, orgName: S.settings.orgName } };
+function blobToB64(blob) { return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.onerror = () => rej(fr.error); fr.readAsDataURL(blob); }); }
+function b64ToBlob(b64, type) { return new Blob([unb64(b64)], { type: type || '' }); }
+const AUDIO_BACKUP_LIMIT = 200 * 1048576;
+async function exportBackup(pw, opts = {}) {
+  const [clients, sessions, sketches, recordings, transcripts, files] = await Promise.all(['clients', 'sessions', 'sketches', 'recordings', 'transcripts', 'files'].map(n => DB.getAll(n)));
+  const recs = recordings.filter(r => r.status !== 'recording');
+  const data = { clients, sessions, sketches, recordings: recs, transcripts, files: [], audio: [], deleted: S.deleted, settings: { counselorName: S.settings.counselorName, orgName: S.settings.orgName } };
+  for (const f of files) data.files.push({ id: f.id, name: f.name, type: f.type, clientId: f.clientId, updatedAt: f.updatedAt, data: await blobToB64(f.blob) });
+  if (opts.audio) for (const r of recs) { const a = await DB.get('audio', r.id); if (a) data.audio.push({ id: r.id, type: a.blob.type, data: await blobToB64(a.blob) }); }
   const exportedAt = nowISO();
   const out = pw
-    ? { format: BACKUP_FORMAT, version: 2, app: '상담 관리', exportedAt, encrypted: true, ...(await encryptJSON({ exportedAt, data }, pw)) }
-    : { format: BACKUP_FORMAT, version: 2, app: '상담 관리', exportedAt, encrypted: false, counts: { clients: clients.length, sessions: sessions.length }, data };
+    ? { format: BACKUP_FORMAT, version: 3, app: '상담 관리', exportedAt, encrypted: true, ...(await encryptJSON({ exportedAt, data }, pw)) }
+    : { format: BACKUP_FORMAT, version: 3, app: '상담 관리', exportedAt, encrypted: false, counts: { clients: clients.length, sessions: sessions.length, recordings: recs.length }, data };
   const blob = new Blob([JSON.stringify(out)], { type: 'application/json' });
-  const name = `상담기록_백업_${stamp()}${pw ? '_암호' : ''}.json`;
+  const name = `상담기록_백업_${stamp()}${pw ? '_암호' : ''}${opts.audio ? '_녹음포함' : ''}.json`;
   if (window.showSaveFilePicker && !isCoarse()) {
     try {
       const fh = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: '백업 파일', accept: { 'application/json': ['.json'] } }] });
@@ -1704,11 +2335,14 @@ function downloadBlob(blob, name) { const a = document.createElement('a'); a.hre
 function openBackup() {
   const last = S.lastBackupAt ? `${fmtDateTime(S.lastBackupAt)}` : '백업한 적이 없습니다';
   const canCrypt = !!(window.crypto && crypto.subtle);
+  const audioTotal = S.recordings.filter(r => r.status === 'done').reduce((a, r) => a + (r.size || 0), 0);
   const m = openModal({
     title: '백업과 복원',
     body: `<div class="bk-sec"><h4>${icon('down', 18)} 백업 파일 만들기</h4>
-      <p class="small">내담자 정보, 상담 일지, S펜 메모를 파일 하나로 내려받습니다. 태블릿과 PC 사이에 기록을 옮길 때도 이 파일을 씁니다.</p>
+      <p class="small">내담자 정보, 상담 일지, S펜 메모, 녹취록, 불러온 문서를 파일 하나로 내려받습니다. 태블릿과 PC 사이에 기록을 옮길 때도 이 파일을 씁니다.</p>
       <div class="kv"><span>마지막 백업</span><b>${last}</b></div>
+      ${audioTotal ? `<div class="checks" style="margin-top:12px"><label><input type="checkbox" id="bk_audio" ${audioTotal > AUDIO_BACKUP_LIMIT ? 'disabled' : ''}> 녹음 파일도 넣기 (${fmtSize(audioTotal)})</label></div>
+      <p class="hint">${audioTotal > AUDIO_BACKUP_LIMIT ? '녹음 파일이 200MB를 넘어 백업에 넣을 수 없습니다. 녹음은 각 녹음 화면의 [녹음 내려받기]로 따로 보관하세요.' : '녹음 파일은 크기가 커서 기본으로 빼 둡니다. 녹취록(글자)은 언제나 들어갑니다.'}</p>` : ''}
       ${canCrypt ? `<div class="fgrid" style="margin-top:12px"><div class="field"><label>파일 암호 <span class="opt">(권장)</span></label><input class="inp" type="password" id="bk_pw" autocomplete="new-password" placeholder="비워 두면 암호 없이 저장"></div><div class="field"><label>암호 확인</label><input class="inp" type="password" id="bk_pw2" autocomplete="new-password"></div></div>
       <p class="hint">암호를 걸면 파일이 다른 사람 손에 들어가도 내용을 볼 수 없습니다. 암호를 잊으면 이 파일로 복원할 수 없으니 꼭 기억해 두세요.</p>` : ''}
       <button class="btn pri" data-m="export" style="margin-top:12px">${icon('down', 18)} 백업 파일 내려받기</button></div>
@@ -1721,7 +2355,7 @@ function openBackup() {
     if (pw !== pw2) { toast('암호와 암호 확인이 서로 다릅니다.'); return; }
     if (pw && pw.length < 4) { toast('암호는 4자 이상으로 정하세요.'); return; }
     const label = b.innerHTML; b.disabled = true; b.textContent = '백업 파일을 만드는 중입니다';
-    try { if (await exportBackup(pw)) { await closeModal(m, true); toast(isCoarse() ? '백업 파일을 저장했습니다. 파일은 [내 파일]의 [다운로드] 폴더에 있습니다.' : '백업 파일을 저장했습니다.', 4500); render(); } }
+    try { if (await exportBackup(pw, { audio: !!($('#bk_audio', m.el) && $('#bk_audio', m.el).checked) })) { await closeModal(m, true); toast(isCoarse() ? '백업 파일을 저장했습니다. 파일은 [내 파일]의 [다운로드] 폴더에 있습니다.' : '백업 파일을 저장했습니다.', 4500); render(); } }
     catch (err) { toast('백업하지 못했습니다: ' + err.message, 4000); }
     finally { if (b.isConnected) { b.disabled = false; b.innerHTML = label; } }
   };
@@ -1784,23 +2418,37 @@ async function applyImport(data, mode) {
   const inC = (data.clients || []).filter(c => c && c.id && c.name).map(normClient);
   const inS = (data.sessions || []).filter(s => s && s.id && s.clientId && s.date);
   const skMap = new Map((data.sketches || []).filter(k => k && k.id && k.data).map(k => [k.id, k]));
+  const inR = (data.recordings || []).filter(r => r && r.id && r.clientId && r.status !== 'recording');
+  const inT = (data.transcripts || []).filter(t => t && t.id);
+  const inF = (data.files || []).filter(f => f && f.id && f.data);
+  const inA = new Map((data.audio || []).filter(a => a && a.id && a.data).map(a => [a.id, a]));
+  const ALL = ['clients', 'sessions', 'sketches', 'meta', 'recordings', 'audio', 'transcripts', 'files'];
+  const localAudio = new Set(await DB.keys('audio'));
+  const localFiles = new Set(await DB.keys('files'));
+  const localT = new Map((await DB.getAll('transcripts')).map(t => [t.id, t]));
+  const recStatus = r => (inA.has(r.id) || localAudio.has(r.id)) ? 'done' : 'noaudio';
   let cnt = { c: 0, s: 0 };
   if (mode === 'replace') {
-    await DB.write(['clients', 'sessions', 'sketches', 'meta'], o => {
-      o('clients').clear(); o('sessions').clear(); o('sketches').clear();
+    const keepIds = new Set(inR.map(r => r.id));
+    await DB.write(ALL, o => {
+      ['clients', 'sessions', 'sketches', 'recordings', 'transcripts', 'files'].forEach(n => o(n).clear());
+      localAudio.forEach(id => { if (!keepIds.has(id)) o('audio').delete(id); });
       inC.forEach(c => o('clients').put(c)); inS.forEach(s => o('sessions').put(s)); skMap.forEach(k => o('sketches').put(k));
+      inR.forEach(r => o('recordings').put({ ...r, status: recStatus(r) })); inA.forEach(a => o('audio').put({ id: a.id, blob: b64ToBlob(a.data, a.type) }));
+      inT.forEach(t => o('transcripts').put(t)); inF.forEach(f => o('files').put({ id: f.id, name: f.name, type: f.type, clientId: f.clientId, updatedAt: f.updatedAt, blob: b64ToBlob(f.data, f.type) }));
       o('meta').put({ key: 'deleted', value: data.deleted || [] });
     });
     cnt = { c: inC.length, s: inS.length };
   } else {
-    const localC = new Map(S.clients.map(c => [c.id, c])), localS = new Map(S.sessions.map(s => [s.id, s]));
+    const localC = new Map(S.clients.map(c => [c.id, c])), localS = new Map(S.sessions.map(s => [s.id, s])), localR = new Map(S.recordings.map(r => [r.id, r]));
     const tombs = new Map();
     [...S.deleted, ...(data.deleted || [])].forEach(t => { if (!t || !t.id) return; const key = t.store + ':' + t.id; const p = tombs.get(key); if (!p || p.at < t.at) tombs.set(key, t); });
-    const putC = [], putS = [], delC = new Set(), delS = new Set();
+    const putC = [], putS = [], putR = [], putT = [], delC = new Set(), delS = new Set(), delR = new Set();
     for (const c of inC) { const t = tombs.get('clients:' + c.id); if (t && t.at >= (c.updatedAt || '')) continue; const l = localC.get(c.id); if (!l || (c.updatedAt || '') > (l.updatedAt || '')) putC.push(c); }
     for (const t of tombs.values()) {
       if (t.store === 'clients') { const l = localC.get(t.id); if (l && (l.updatedAt || '') <= t.at) delC.add(t.id); }
       else if (t.store === 'sessions') { const l = localS.get(t.id); if (l && (l.updatedAt || '') <= t.at) delS.add(t.id); }
+      else if (t.store === 'recordings') { const l = localR.get(t.id); if (l && (l.updatedAt || '') <= t.at) delR.add(t.id); }
     }
     const finalIds = new Set([...[...localC.keys()].filter(id => !delC.has(id)), ...putC.map(c => c.id)]);
     for (const s of inS) {
@@ -1808,12 +2456,25 @@ async function applyImport(data, mode) {
       const t = tombs.get('sessions:' + s.id); if (t && t.at >= (s.updatedAt || '')) continue;
       const l = localS.get(s.id); if (!l || (s.updatedAt || '') > (l.updatedAt || '')) putS.push(s);
     }
+    for (const r of inR) {
+      if (!finalIds.has(r.clientId)) continue;
+      const t = tombs.get('recordings:' + r.id); if (t && t.at >= (r.updatedAt || '')) continue;
+      const l = localR.get(r.id);
+      if (!l || (r.updatedAt || '') > (l.updatedAt || '') || (l.status === 'noaudio' && inA.has(r.id))) putR.push({ ...((l && (r.updatedAt || '') <= (l.updatedAt || '')) ? l : r), status: recStatus(r) });
+    }
+    for (const t of inT) { if (delR.has(t.id)) continue; const l = localT.get(t.id); if (!l || (t.updatedAt || '') > (l.updatedAt || '')) putT.push(t); }
     S.sessions.forEach(s => { if (delC.has(s.clientId)) delS.add(s.id); });
+    S.recordings.forEach(r => { if (delC.has(r.clientId)) delR.add(r.id); });
     const newDeleted = [...tombs.values()].slice(-5000);
-    await DB.write(['clients', 'sessions', 'sketches', 'meta'], o => {
+    await DB.write(ALL, o => {
       delC.forEach(id => o('clients').delete(id)); delS.forEach(id => { o('sessions').delete(id); o('sketches').delete(id); });
+      delR.forEach(id => { o('recordings').delete(id); o('audio').delete(id); o('transcripts').delete(id); });
       putC.forEach(c => o('clients').put(c));
       putS.forEach(s => { o('sessions').put(s); const k = skMap.get(s.id); if (s.hasSketch && k) o('sketches').put(k); else o('sketches').delete(s.id); });
+      putR.forEach(r => o('recordings').put(r));
+      inA.forEach(a => { if (!localAudio.has(a.id) && !delR.has(a.id) && (localR.has(a.id) || putR.some(r => r.id === a.id))) o('audio').put({ id: a.id, blob: b64ToBlob(a.data, a.type) }); });
+      putT.forEach(t => o('transcripts').put(t));
+      inF.forEach(f => { if (!localFiles.has(f.id)) o('files').put({ id: f.id, name: f.name, type: f.type, clientId: f.clientId, updatedAt: f.updatedAt, blob: b64ToBlob(f.data, f.type) }); });
       o('meta').put({ key: 'deleted', value: newDeleted });
     });
     cnt = { c: putC.length, s: putS.length };
@@ -1980,12 +2641,19 @@ window.addEventListener('unhandledrejection', e => { console.error(e.reason); })
 async function init() {
   $$('[data-ic]').forEach(el => el.insertAdjacentHTML('afterbegin', icon(el.dataset.ic, 20)));
   $('#navBack').innerHTML = icon('back', 24); $('#lockIc').innerHTML = icon('lock', 36); $('#brandMark').innerHTML = icon('leaf', 20);
+  $('#recStop').insertAdjacentHTML('afterbegin', icon('stop', 16));
   try { await DB.open(); await loadAll(); }
   catch (e) {
     $('#view').innerHTML = `<section class="card"><h2>기기 저장소를 열 수 없습니다</h2><p>이 브라우저에서는 기기 안에 기록을 저장할 수 없습니다. 시크릿(비공개) 창이 아닌 일반 창에서 열거나, 크롬·엣지·삼성 인터넷의 최신 버전을 쓰세요.</p><p class="muted small">${esc(e && e.message || e)}</p></section>`;
     return;
   }
   if (S.pin) { $('#lockBtn').hidden = false; lockNow(); }
+  const stuck = S.recordings.filter(r => r.status === 'recording');
+  if (stuck.length) {
+    let back = 0;
+    for (const r of stuck) { try { if (await Rec.finalize(r.id, 0, true)) back++; } catch (e) {} }
+    if (back) setTimeout(() => toast(`중간에 끊긴 녹음 ${back}건을 되살렸습니다. 내담자의 '녹음' 탭에서 확인하세요.`, 6000), 800);
+  }
   if (!S.clients.length) { try { const arr = await readLegacyLocal(); if (arr) S.legacyCount = arr.length; } catch (e) {} }
   const h = location.hash;
   if (h && h !== '#/' && h !== '#') { history.replaceState(null, '', '#/'); history.pushState(null, '', h); S.navDepth = 1; }
